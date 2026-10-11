@@ -200,12 +200,90 @@
             }
           </button>
         </div>
-
       </form>
     </section>
 
-  </div>
+  <section class="notice-management__table-section" aria-labelledby="notice-list-title">
+    <h2 id="notice-list-title">Notice list</h2>
 
-  <!-- Bottom Navigation Footer -->
-  <app-dashboard-footer role="school-admin" />
+    @if (isLoadingNotices()) {
+      <div class="notice-management__state" aria-live="polite">Loading notices...</div>
+    } @else if (noticeLoadError()) {
+      <div class="notice-management__state notice-management__state--error" role="alert">{{ noticeLoadError() }}</div>
+    } @else if (notices().length === 0) {
+      <div class="notice-management__state">No notices found.</div>
+    } @else {
+      <div class="notice-management__table-wrap">
+        <table class="notice-management__table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Announcement date</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (notice of notices(); track notice.announcementDate + notice.noticeTitle + $index; let rowIndex = $index) {
+              <tr>
+                <td data-label="#">{{ rowIndex + 1 }}</td>
+                <td data-label="Title">{{ notice.noticeTitle }}</td>
+                <td data-label="Announcement date">{{ notice.announcementDate }}</td>
+                <td data-label="Details">
+                  <button class="notice-management__details-button" type="button" (click)="openDetails(notice)">
+                    <mat-icon aria-hidden="true">visibility</mat-icon>
+                    Details
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+  </div>
 </main>
+
+<app-dashboard-footer role="school-admin" />
+
+@if (selectedNotice(); as notice) {
+  <div class="notice-management__modal-backdrop" role="presentation" (click)="closeDetails()">
+    <section class="notice-management__modal" role="dialog" aria-modal="true" aria-labelledby="notice-details-title" (click)="$event.stopPropagation()">
+      <header class="notice-management__modal-header">
+        <h2 id="notice-details-title">Notice details</h2>
+        <button type="button" aria-label="Close notice details" (click)="closeDetails()">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+
+      <dl class="notice-management__details-list">
+        <div>
+          <dt>Title</dt>
+          <dd>{{ notice.noticeTitle }}</dd>
+        </div>
+        <div>
+          <dt>Announcement date</dt>
+          <dd>{{ notice.announcementDate }}</dd>
+        </div>
+        <div>
+          <dt>Description</dt>
+          <dd>{{ notice.noticeDetail }}</dd>
+        </div>
+      </dl>
+
+      <div class="notice-management__modal-attachments">
+        <h3>Attachments</h3>
+        @if (notice.files.length) {
+          @for (file of notice.files; track file.srNo) {
+            <a [href]="file.fileUrl" target="_blank" rel="noopener noreferrer">
+              Open attachment {{ file.srNo }} <span>({{ file.fileName }})</span>
+            </a>
+          }
+        } @else {
+          <p>No attachments available for this notice.</p>
+        }
+      </div>
+    </section>
+  </div>
+}

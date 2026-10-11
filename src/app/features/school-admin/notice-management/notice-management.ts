@@ -1,9 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
-import { ApiSchoolAdmin, SchoolNoticePayload } from '../services/api-school-admin';
+import { catchError, of } from 'rxjs';
+import { Router } from '@angular/router';
+
+import {
+  ApiSchoolAdmin,
+  SchoolNoticePayload,
+  SchoolNoticeTableRecord,
+} from '../services/api-school-admin';
 import { DashboardFooter } from '../../../shared/components/dashboard-footer/dashboard-footer';
 
 @Component({
@@ -23,6 +29,10 @@ export class NoticeManagement {
   readonly submitSuccess = signal('');
   readonly attachmentError = signal('');
   readonly attachedFiles = signal<File[]>([]);
+  readonly notices = signal<SchoolNoticeTableRecord[]>([]);
+  readonly isLoadingNotices = signal(true);
+  readonly noticeLoadError = signal('');
+  readonly selectedNotice = signal<SchoolNoticeTableRecord | null>(null);
 
   readonly availableClasses = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
@@ -32,6 +42,10 @@ export class NoticeManagement {
     classLevel: [''],
     isStaff: [false],
   });
+
+  constructor() {
+    this.loadNotices();
+  }
 
   goBack(): void {
     this.router.navigate(['/school-admin-dashboard']);
@@ -81,6 +95,35 @@ export class NoticeManagement {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
+  openDetails(notice: SchoolNoticeTableRecord): void {
+    this.selectedNotice.set(notice);
+  }
+
+  closeDetails(): void {
+    this.selectedNotice.set(null);
+  }
+
+  private loadNotices(): void {
+    this.isLoadingNotices.set(true);
+    this.noticeLoadError.set('');
+
+    this.apiSchoolAdmin
+      .getNoticeTable()
+      .pipe(
+        catchError(() => {
+          this.noticeLoadError.set('Unable to load notices right now. Please try again.');
+          this.notices.set([]);
+          return of(null);
+        }),
+        finalize(() => this.isLoadingNotices.set(false)),
+      )
+      .subscribe(response => {
+        if (response) {
+          this.notices.set(response.data ?? []);
+        }
+      });
+  }
+
   submitNotice(): void {
     if (this.noticeForm.invalid) {
       this.noticeForm.markAllAsTouched();
@@ -110,6 +153,7 @@ export class NoticeManagement {
             this.noticeForm.reset({ noticeTitle: '', noticeDescription: '', classLevel: '', isStaff: false });
             this.attachedFiles.set([]);
             this.attachmentError.set('');
+            this.loadNotices();
             return;
           }
 

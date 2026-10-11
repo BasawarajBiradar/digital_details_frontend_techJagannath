@@ -93,6 +93,28 @@ export interface SchoolNoticeResponse {
   isCreated: boolean;
 }
 
+export interface SchoolNoticeAttachment {
+  srNo: number;
+  fileUrl: string;
+  fileName: string;
+}
+
+export interface SchoolNoticeTableRecord {
+  noticeTitle: string;
+  announcementDate: string;
+  noticeDetail: string;
+  files: SchoolNoticeAttachment[];
+}
+
+export interface SchoolNoticeTableResponse {
+  success: boolean;
+  message: string;
+  code: string;
+  data: SchoolNoticeTableRecord[];
+  errors: unknown | null;
+  timestamp: string;
+}
+
   export interface SchoolLogoResponse {
     success: boolean;
     message: string;
@@ -203,6 +225,10 @@ export class ApiSchoolAdmin {
       `${this.base}/api/school-admin/notice/create_notice`,
       formData,
     );
+  }
+
+  getNoticeTable(): Observable<SchoolNoticeTableResponse> {
+    return this.http.get<SchoolNoticeTableResponse>(`${this.base}/api/school-admin/notice/table`);
   }
 
   getStudentDetail(studentId: number): Observable<StudentDetailResponse> {
