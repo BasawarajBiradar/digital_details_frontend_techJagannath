@@ -96,6 +96,19 @@ export interface TeacherSchool {
   name: string;
 }
 
+export type TeacherGradingPeriodCode = 'W' | 'M' | 'Y';
+
+export interface AssignTeacherGradePayload {
+  startDate: string;
+  endDate: string;
+  grade: 'A' | 'B' | 'C' | 'D' | 'F';
+  remark: string;
+  percentage: number;
+  userId: number;
+  subjectId: number;
+  isWeeklyMonthlyYearly: TeacherGradingPeriodCode;
+}
+
 interface ApiResponse<T> {
   success: boolean;
   message: string;
@@ -179,6 +192,13 @@ export class ApiTeacher {
         `${this.base}/api/teacher/homework/review_request/details`,
       )
       .pipe(map(response => response.data));
+  }
+
+  assignGrade(payload: AssignTeacherGradePayload): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(
+      `${this.base}/api/teacher/assign_grade`,
+      payload,
+    );
   }
 
   addHomework(payload: AddTeacherHomeworkPayload, files: Blob[]): Observable<AddTeacherHomeworkResponse> {

@@ -24,6 +24,10 @@
   margin: 0 auto;
 }
 
+.dashboard-footer__nav--teacher {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
 .dashboard-footer__item {
   display: flex;
   min-width: 0;

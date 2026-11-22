@@ -1,0 +1,280 @@
+<main class="student-grading">
+  <div class="student-grading__container">
+    <header class="student-grading__header">
+      <div>
+        <span class="student-grading__kicker">Teacher Portal</span>
+        <h1 class="student-grading__title">Student Grading</h1>
+        <p class="student-grading__subtitle">Manage and evaluate student academic performance.</p>
+      </div>
+      <span class="student-grading__title-icon" aria-hidden="true">
+        <mat-icon>grading</mat-icon>
+      </span>
+    </header>
+
+    <section class="student-grading__card" aria-labelledby="grading-setup-title">
+      <div class="student-grading__section-heading">
+        <div>
+          <span class="student-grading__section-kicker">Grading setup</span>
+          <h2 id="grading-setup-title">Choose a class and period</h2>
+        </div>
+        <mat-icon aria-hidden="true">tune</mat-icon>
+      </div>
+
+      <form class="student-grading__filters" [formGroup]="filtersForm">
+        <label class="student-grading__field">
+          <span>Class</span>
+          <select formControlName="classLevel" aria-label="Class" (change)="onClassChanged($event)">
+            <option value="">Select class</option>
+            @for (classLevel of classes; track classLevel) {
+              <option [value]="classLevel">Class {{ classLevel }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="student-grading__field">
+          <span>Division</span>
+          <select
+            formControlName="division"
+            aria-label="Division"
+            [disabled]="!filtersForm.controls.classLevel.value"
+            (change)="onDivisionChanged($event)">
+            <option value="">Select division</option>
+            @for (division of divisions; track division) {
+              <option [value]="division">Section {{ division }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="student-grading__field">
+          <span>Grading period</span>
+          <select formControlName="gradingPeriod" aria-label="Grading period">
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </label>
+      </form>
+
+      <section class="student-grading__period" aria-labelledby="period-title">
+        <div class="student-grading__period-heading">
+          <div class="student-grading__period-dates">
+            <span class="student-grading__period-label">Selected grading dates</span>
+            <div id="period-title" class="student-grading__date-range">
+              <div>
+                <span>Start date</span>
+                <strong>{{ periodRange().start | date:'dd MMM yyyy' }}</strong>
+              </div>
+              <span class="student-grading__date-separator" aria-hidden="true">to</span>
+              <div>
+                <span>End date</span>
+                <strong>{{ periodRange().end | date:'dd MMM yyyy' }}</strong>
+              </div>
+            </div>
+          </div>
+          <div class="student-grading__period-controls">
+            <button type="button" class="student-grading__icon-button" aria-label="Previous period" (click)="changePeriod(-1)">
+              <mat-icon aria-hidden="true">chevron_left</mat-icon>
+            </button>
+            <button type="button" class="student-grading__icon-button" aria-label="Next period" (click)="changePeriod(1)">
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="student-grading__workspace" aria-label="Select a student and assign a grade">
+      <section class="student-grading__card student-grading__roster" aria-labelledby="roster-title">
+        <div class="student-grading__section-heading">
+          <div>
+            <span class="student-grading__section-kicker">Class roster</span>
+            <h2 id="roster-title">Students</h2>
+          </div>
+          @if (students().length) {
+            <span class="student-grading__count">{{ filteredStudents().length }} / {{ students().length }}</span>
+          }
+        </div>
+
+        <label class="student-grading__search">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input type="search" placeholder="Search name or roll number" [value]="searchQuery()" (input)="onSearch($event)" aria-label="Search students by name or roll number" />
+        </label>
+
+        @if (!filtersForm.controls.classLevel.value || !filtersForm.controls.division.value) {
+          <div class="student-grading__empty">
+            <mat-icon aria-hidden="true">groups</mat-icon>
+            <strong>Select a class and division</strong>
+            <span>Choose both filters above to view the class roster.</span>
+          </div>
+        } @else if (isLoadingStudents()) {
+          <div class="student-grading__empty" aria-live="polite">
+            <span class="student-grading__spinner" aria-hidden="true"></span>
+            <span>Loading students...</span>
+          </div>
+        } @else if (studentLoadError()) {
+          <div class="student-grading__empty" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <strong>Could not load roster</strong>
+            <span>{{ studentLoadError() }}</span>
+          </div>
+        } @else if (!filteredStudents().length) {
+          <div class="student-grading__empty">
+            <mat-icon aria-hidden="true">{{ students().length ? 'search_off' : 'person_search' }}</mat-icon>
+            <strong>{{ students().length ? 'No matching students' : 'No students available' }}</strong>
+            <span>{{ students().length ? 'Try another name or roll number.' : 'There are no students in this class and division.' }}</span>
+          </div>
+        } @else {
+          <div class="student-grading__student-list">
+            @for (student of filteredStudents(); track student.userId) {
+              <button
+                type="button"
+                class="student-grading__student"
+                [class.student-grading__student--selected]="selectedStudent()?.userId === student.userId"
+                [attr.aria-pressed]="selectedStudent()?.userId === student.userId"
+                (click)="selectStudent(student)">
+                @if (student.photoUrl) {
+                  <img class="student-grading__avatar" [src]="student.photoUrl" [alt]="student.fullName" />
+                } @else {
+                  <span class="student-grading__avatar student-grading__avatar--fallback">{{ getInitials(student.fullName) }}</span>
+                }
+                <span class="student-grading__student-info">
+                  <strong>{{ student.fullName }}</strong>
+                  <small>
+                    @if (student.rollNumber !== undefined) {
+                      Roll no. {{ student.rollNumber }}
+                    } @else {
+                      Student ID {{ student.userId }}
+                    }
+                  </small>
+                </span>
+                @if (selectedStudent()?.userId === student.userId) {
+                  <mat-icon aria-hidden="true">check_circle</mat-icon>
+                }
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="student-grading__card student-grading__assignment" aria-labelledby="assignment-title">
+        @if (selectedStudent(); as student) {
+          <div class="student-grading__section-heading">
+            <div>
+              <span class="student-grading__section-kicker">Grade assignment</span>
+              <h2 id="assignment-title">Evaluate student</h2>
+            </div>
+            <mat-icon aria-hidden="true">edit_note</mat-icon>
+          </div>
+
+          <div class="student-grading__selected-student">
+            <span class="student-grading__avatar student-grading__avatar--fallback">{{ getInitials(student.fullName) }}</span>
+            <div>
+              <strong>{{ student.fullName }}</strong>
+              <span>
+                @if (student.rollNumber !== undefined) {
+                  Roll no. {{ student.rollNumber }}
+                } @else {
+                  Student ID {{ student.userId }}
+                }
+                · Class {{ student.classLevel }}-{{ student.division }} · {{ subjectName }}
+              </span>
+            </div>
+          </div>
+
+          <form [formGroup]="gradeForm" (ngSubmit)="saveGrade()" novalidate>
+            <fieldset class="student-grading__grade-field">
+              <legend>Grade <span aria-hidden="true">*</span></legend>
+              <div class="student-grading__grade-options">
+                @for (grade of grades; track grade) {
+                  <button
+                    type="button"
+                    class="student-grading__grade-option"
+                    [class.student-grading__grade-option--selected]="gradeForm.controls.grade.value === grade"
+                    [attr.aria-pressed]="gradeForm.controls.grade.value === grade"
+                    (click)="selectGrade(grade)">
+                    {{ grade }}
+                  </button>
+                }
+              </div>
+              @if ((gradeForm.controls.grade.touched || saveAttempted()) && gradeForm.controls.grade.invalid) {
+                <small class="student-grading__error" role="alert">Select a grade.</small>
+              }
+            </fieldset>
+
+            <div class="student-grading__percentage">
+              <div class="student-grading__label-row">
+                <label for="grade-percentage">Percentage</label>
+                <strong>{{ gradeForm.controls.percentage.value }}%</strong>
+              </div>
+              <input
+                id="grade-slider"
+                type="range"
+                min="1"
+                max="100"
+                [value]="gradeForm.controls.percentage.value"
+                (input)="updatePercentage($event)"
+                aria-label="Percentage slider" />
+              <div class="student-grading__percentage-input">
+                <span>1%</span>
+                <input
+                  id="grade-percentage"
+                  type="number"
+                  min="1"
+                  max="100"
+                  formControlName="percentage"
+                  (input)="saveSuccess.set('')"
+                  aria-describedby="percentage-help" />
+                <span>100%</span>
+              </div>
+              <small id="percentage-help" class="student-grading__hint">Enter a value from 1 to 100.</small>
+              @if ((gradeForm.controls.percentage.touched || saveAttempted()) && gradeForm.controls.percentage.invalid) {
+                <small class="student-grading__error" role="alert">Percentage must be between 1 and 100.</small>
+              }
+            </div>
+
+            <label class="student-grading__field student-grading__remarks">
+              <span>Remarks <small>(optional)</small></span>
+              <textarea
+                formControlName="remarks"
+                rows="4"
+                maxlength="1000"
+                placeholder="Enter remarks about the student's academic performance..."></textarea>
+            </label>
+
+            @if (saveSuccess()) {
+              <p class="student-grading__feedback student-grading__feedback--success" role="status">
+                <mat-icon aria-hidden="true">check_circle</mat-icon>{{ saveSuccess() }}
+              </p>
+            }
+            @if (saveError()) {
+              <p class="student-grading__feedback student-grading__feedback--error" role="alert">
+                <mat-icon aria-hidden="true">error_outline</mat-icon>{{ saveError() }}
+              </p>
+            }
+
+            <div class="student-grading__actions">
+              <button type="button" class="student-grading__reset" (click)="resetGrade()">Reset</button>
+              <button type="submit" class="student-grading__save" [disabled]="isSaving()">
+                @if (isSaving()) {
+                  <span class="student-grading__spinner" aria-hidden="true"></span>
+                  Saving...
+                } @else {
+                  <mat-icon aria-hidden="true">save</mat-icon>
+                  Save Grade
+                }
+              </button>
+            </div>
+          </form>
+        } @else {
+          <div class="student-grading__assignment-empty">
+            <mat-icon aria-hidden="true">assignment_ind</mat-icon>
+            <h2 id="assignment-title">Select a student</h2>
+            <p>Choose one student from the roster to enter and save a grade.</p>
+          </div>
+        }
+      </section>
+    </section>
+  </div>
+</main>
+
+<app-dashboard-footer role="teacher" />

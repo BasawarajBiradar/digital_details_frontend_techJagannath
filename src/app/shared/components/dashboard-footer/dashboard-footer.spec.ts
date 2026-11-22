@@ -1,17 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 import { provideRouter } from '@angular/router';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { DashboardFooter } from './dashboard-footer';
 
 describe('DashboardFooter', () => {
   let component: DashboardFooter;
   let fixture: ComponentFixture<DashboardFooter>;
-
-  beforeAll(() => {
-    TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
-  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -27,6 +21,15 @@ describe('DashboardFooter', () => {
     fixture.componentRef.setInput('role', 'school-admin');
     fixture.detectChanges();
 
-    expect(component.options().some(option => option.label === 'Homework')).toBeFalse();
+    expect(component.options().some(option => option.label === 'Homework')).toBe(false);
+  });
+
+  it('should show Student Grading for teacher users', () => {
+    fixture.componentRef.setInput('role', 'teacher');
+    fixture.detectChanges();
+
+    expect(component.options().some(option => option.label === 'Student Grading')).toBe(true);
+    expect(component.options().find(option => option.label === 'Student Grading')?.route)
+      .toBe('/teacher/student-grading');
   });
 });
