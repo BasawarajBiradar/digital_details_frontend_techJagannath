@@ -128,6 +128,22 @@ export interface StudentNoticeTableRecord {
   files?: StudentNoticeAttachment[];
 }
 
+export type StudentGradePeriod = 'weekly' | 'monthly' | 'yearly';
+export type StudentGradePeriodCode = 'W' | 'M' | 'Y';
+
+export interface RetrieveStudentGradesRequest {
+  startDate: string;
+  endDate: string;
+  isWeeklyMonthlyYearly: StudentGradePeriodCode;
+}
+
+export interface StudentGradeRecord {
+  grade?: string | null;
+  percentage?: number | null;
+  remark?: string | null;
+  subject?: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiStudent {
 
@@ -225,6 +241,20 @@ export class ApiStudent {
     return this.http
       .get<ApiResponse<StudentNoticeTableRecord[]>>(`${this.base}/api/student/notice/table`)
       .pipe(map(res => res.data));
+  }
+
+  retrieveGrades(request: RetrieveStudentGradesRequest): Observable<StudentGradeRecord[]> {
+    return this.http
+      .post<ApiResponse<StudentGradeRecord[]>>(
+        `${this.base}/api/student/retrieve_grade`,
+        request,
+      )
+      .pipe(map(response => {
+        if (!response.success) {
+          throw new Error('Unable to retrieve student grades.');
+        }
+        return response.data;
+      }));
   }
 
   getAttendancePageOverview(

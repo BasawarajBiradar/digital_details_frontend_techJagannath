@@ -1,0 +1,151 @@
+<main class="student-grades">
+  <div class="student-grades__container">
+    <header class="student-grades__header">
+      <div>
+        <span class="student-grades__kicker">Student Portal</span>
+        <h1 class="student-grades__title">My Academic Grades</h1>
+        <p class="student-grades__subtitle">View your academic performance and grading history.</p>
+      </div>
+      <span class="student-grades__title-icon" aria-hidden="true">
+        <mat-icon>school</mat-icon>
+      </span>
+    </header>
+
+    <section class="student-grades__card" aria-labelledby="period-title">
+      <div class="student-grades__section-heading">
+        <div>
+          <span class="student-grades__section-kicker">Academic performance</span>
+          <h2 id="period-title">Grading period</h2>
+        </div>
+        <mat-icon aria-hidden="true">insights</mat-icon>
+      </div>
+
+      <div class="student-grades__period-tabs" role="group" aria-label="Select grading period">
+        @for (period of periods; track period.value) {
+          <button
+            type="button"
+            [class.student-grades__period-tab--active]="selectedPeriod() === period.value"
+            [attr.aria-pressed]="selectedPeriod() === period.value"
+            (click)="selectPeriod(period.value)">
+            {{ period.label }}
+          </button>
+        }
+      </div>
+
+      <div class="student-grades__period-summary">
+        <div class="student-grades__period-dates">
+          <span class="student-grades__period-label">Selected grading dates</span>
+          <div class="student-grades__date-range">
+            <div>
+              <span>Start date</span>
+              <strong>{{ periodRange().start | date:'dd MMM yyyy' }}</strong>
+            </div>
+            <span class="student-grades__date-separator" aria-hidden="true">to</span>
+            <div>
+              <span>End date</span>
+              <strong>{{ periodRange().end | date:'dd MMM yyyy' }}</strong>
+            </div>
+          </div>
+        </div>
+        <div class="student-grades__period-controls" aria-label="Navigate grading periods">
+          <button type="button" aria-label="Previous period" (click)="changePeriod(-1)">
+            <mat-icon aria-hidden="true">chevron_left</mat-icon>
+          </button>
+          <button type="button" aria-label="Next period" (click)="changePeriod(1)">
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="student-grades__results" aria-labelledby="grades-title">
+      <div class="student-grades__results-heading">
+        <div>
+          <span class="student-grades__section-kicker">{{ selectedPeriod() }} results</span>
+          <h2 id="grades-title">Your grades</h2>
+        </div>
+        <span class="student-grades__period-chip">{{ periodLabel() }}</span>
+      </div>
+
+      @if (loading()) {
+        <div class="student-grades__state" aria-live="polite">
+          <span class="student-grades__spinner" aria-hidden="true"></span>
+          <span>Loading your grades...</span>
+        </div>
+      } @else if (errorMessage()) {
+        <div class="student-grades__state student-grades__state--error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <strong>{{ errorMessage() }}</strong>
+          @if (unauthorized()) {
+            <a routerLink="/login" class="student-grades__retry">
+              <mat-icon aria-hidden="true">login</mat-icon>
+              Sign in
+            </a>
+          } @else {
+            <button type="button" class="student-grades__retry" (click)="retry()">
+              <mat-icon aria-hidden="true">refresh</mat-icon>
+              Retry
+            </button>
+          }
+        </div>
+      } @else if (grades().length === 0) {
+        <div class="student-grades__state student-grades__state--empty">
+          <mat-icon aria-hidden="true">school</mat-icon>
+          <strong>No grades available for this grading period.</strong>
+          <span>Your academic results will appear here when they are available.</span>
+        </div>
+      } @else {
+        <div class="student-grades__grade-list">
+          @for (record of grades(); track $index) {
+            <article class="student-grades__grade-card">
+              <div class="student-grades__grade-header">
+                <div>
+                  <span class="student-grades__section-kicker">Subject</span>
+                  <h3>{{ record.subject || 'Subject not provided' }}</h3>
+                </div>
+                <span class="student-grades__grade-badge" [attr.aria-label]="'Grade ' + (record.grade || 'not provided')">
+                  {{ record.grade || '—' }}
+                </span>
+              </div>
+
+              <div class="student-grades__performance">
+                <div class="student-grades__performance-label">
+                  <span>Academic performance</span>
+                  @if (record.percentage != null) {
+                    <strong>{{ record.percentage }}%</strong>
+                  } @else {
+                    <strong>Not provided</strong>
+                  }
+                </div>
+                @if (record.percentage != null) {
+                  <progress
+                    max="100"
+                    [value]="getPercentageProgress(record.percentage)"
+                    [attr.aria-label]="'Academic performance ' + record.percentage + '%'">
+                    {{ record.percentage }}%
+                  </progress>
+                } @else {
+                  <div class="student-grades__progress-placeholder" aria-hidden="true"></div>
+                }
+              </div>
+
+              <div class="student-grades__grade-details">
+                <div>
+                  <span>Grading period</span>
+                  <strong>{{ formatDate(periodRange().start) }} – {{ formatDate(periodRange().end) }}</strong>
+                </div>
+              </div>
+
+              <div class="student-grades__remarks">
+                <span>Teacher's remarks</span>
+                <p>{{ record.remark?.trim() || 'No teacher remarks for this grade.' }}</p>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</main>
+
+<app-dashboard-footer />

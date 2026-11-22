@@ -1,6 +1,7 @@
 <footer class="dashboard-footer">
   <nav
     class="dashboard-footer__nav"
+    [class.dashboard-footer__nav--student]="role() === 'student'"
     [class.dashboard-footer__nav--teacher]="role() === 'teacher'"
     aria-label="Dashboard navigation">
     @for (option of options(); track option.route) {

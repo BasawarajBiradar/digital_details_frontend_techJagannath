@@ -28,6 +28,10 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
+.dashboard-footer__nav--student {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
 .dashboard-footer__item {
   display: flex;
   min-width: 0;

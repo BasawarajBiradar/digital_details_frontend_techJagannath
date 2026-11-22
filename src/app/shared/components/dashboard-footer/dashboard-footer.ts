@@ -75,6 +75,10 @@ export class DashboardFooter {
       baseItems.push({ label: 'Student Grading', icon: 'grading', route: '/teacher/student-grading' });
     }
 
+    if (this.role() === 'student') {
+      baseItems.push({ label: 'My Grades', icon: 'school', route: '/student/grades' });
+    }
+
     baseItems.push({
       label: 'Notice',
       icon: 'campaign',

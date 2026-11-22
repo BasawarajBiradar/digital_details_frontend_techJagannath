@@ -32,4 +32,13 @@ describe('DashboardFooter', () => {
     expect(component.options().find(option => option.label === 'Student Grading')?.route)
       .toBe('/teacher/student-grading');
   });
+
+  it('should show My Grades for student users', () => {
+    fixture.componentRef.setInput('role', 'student');
+    fixture.detectChanges();
+
+    expect(component.options().some(option => option.label === 'My Grades')).toBe(true);
+    expect(component.options().find(option => option.label === 'My Grades')?.route)
+      .toBe('/student/grades');
+  });
 });
