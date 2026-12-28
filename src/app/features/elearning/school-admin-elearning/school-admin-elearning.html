@@ -1,0 +1,127 @@
+<div class="el-page">
+  <div class="el-container">
+    <header class="el-card el-hero">
+      <div class="el-hero__leading">
+        <div class="el-hero__icon">
+          <mat-icon aria-hidden="true">menu_book</mat-icon>
+        </div>
+        <div>
+          <span class="el-hero__kicker">School Admin · Read-Only Overview</span>
+          <h1>School E-Learning Readiness</h1>
+          <p>Review your school&apos;s centrally configured board, academic year, enabled programmes and student access status.</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="el-btn el-btn--ghost" (click)="loadOverview()" [disabled]="loading()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+        <a class="el-btn el-btn--secondary" routerLink="/school-admin-dashboard">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          <span>Dashboard</span>
+        </a>
+      </div>
+    </header>
+
+    @if (errorMessage(); as err) {
+      <div class="el-alert el-alert--error" role="alert">
+        <div class="el-alert__body">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ err }}</span>
+        </div>
+        <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="loadOverview()">Retry</button>
+      </div>
+    } @else if (loading()) {
+      <section class="el-card el-empty">
+        <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+        <p>Loading school E-Learning overview...</p>
+      </section>
+    } @else if (overview(); as data) {
+      <section class="el-alert el-alert--info" role="note">
+        <div class="el-alert__body">
+          <mat-icon aria-hidden="true">lock</mat-icon>
+          <span>
+            Curriculum pathways, uploaded learning content and student academic overrides are managed exclusively by
+            <strong>Jagannath Tech Solutions</strong>. This overview is strictly read-only.
+          </span>
+        </div>
+      </section>
+
+      <section class="kpi-grid">
+        <article class="el-card kpi-card">
+          <span class="kpi-card__label">Enablement &amp; Readiness</span>
+          <div class="kpi-card__row">
+            <span class="el-badge" [class.el-badge--success]="data.configActive" [class.el-badge--muted]="!data.configActive">
+              {{ data.configActive ? 'ENABLED' : 'DISABLED' }}
+            </span>
+            <span class="el-badge" [class.el-badge--success]="data.readinessStatus === 'READY'" [class.el-badge--warn]="data.readinessStatus !== 'READY'">
+              {{ data.readinessStatus }}
+            </span>
+          </div>
+          <span class="kpi-card__sub">{{ data.schoolName }}</span>
+        </article>
+
+        <article class="el-card kpi-card">
+          <span class="kpi-card__label">Board &amp; Academic Year</span>
+          <strong class="kpi-card__value">{{ data.boardName || data.boardCode || 'Not Configured' }}</strong>
+          <span class="kpi-card__sub">Academic Year: {{ data.academicYearCode || 'Unassigned' }}</span>
+        </article>
+
+        <article class="el-card kpi-card">
+          <span class="kpi-card__label">Student Access Readiness</span>
+          <strong class="kpi-card__value">{{ data.resolvedStudents }} / {{ data.totalStudents }} ({{ readinessPercent() }}%)</strong>
+          <div class="readiness-bar"><div class="readiness-fill" [style.width.%]="readinessPercent()"></div></div>
+          <span class="kpi-card__sub">{{ data.unresolvedStudents }} awaiting class alias resolution</span>
+        </article>
+
+        <article class="el-card kpi-card">
+          <span class="kpi-card__label">Curriculum Availability</span>
+          <strong class="kpi-card__value">{{ data.enabledPathways.length }} Programmes</strong>
+          <span class="kpi-card__sub">{{ data.enabledPathways.length > 0 ? 'Active class pathways ready' : 'Awaiting central setup' }}</span>
+        </article>
+      </section>
+
+      <section class="el-card">
+        <h2>Enabled Programmes &amp; Classes ({{ data.enabledPathways.length }})</h2>
+        @if (data.enabledPathways.length === 0) {
+          <div class="el-empty">
+            <mat-icon aria-hidden="true">inventory_2</mat-icon>
+            <p>No E-Learning curriculum pathways are currently enabled for this school. Contact Jagannath Tech Solutions support to configure pathways.</p>
+          </div>
+        } @else {
+          <div class="el-table-wrap">
+            <table class="el-table">
+              <thead>
+                <tr>
+                  <th>Pathway Name</th>
+                  <th>Pathway Code</th>
+                  <th>Category</th>
+                  <th>Class Level</th>
+                  <th>Programme</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of data.enabledPathways; track p.id) {
+                  <tr>
+                    <td><strong>{{ p.pathwayName }}</strong></td>
+                    <td class="muted">{{ p.pathwayCode }}</td>
+                    <td>{{ p.categoryName }} {{ p.boardCode ? '(' + p.boardCode + ')' : '' }}</td>
+                    <td>{{ p.classLevelName }}</td>
+                    <td>{{ p.programmeName || 'Standard' }}</td>
+                    <td>
+                      <span class="el-badge" [class.el-badge--success]="p.isActive" [class.el-badge--muted]="!p.isActive">
+                        {{ p.isActive ? 'ACTIVE' : 'INACTIVE' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  </div>
+  <app-dashboard-footer role="school-admin" />
+</div>

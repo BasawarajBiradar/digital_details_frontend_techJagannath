@@ -2,6 +2,7 @@ import { Component, ElementRef, HostListener, OnInit, computed, inject, signal }
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import { ApiTapaxeAdmin, School } from '../services/api-tapaxe-admin';
 import { NfcScanner } from '../nfc-scanner/nfc-scanner';
 
@@ -10,7 +11,7 @@ export type SuperAdminTab = 'school' | 'admin' | 'nfc';
 @Component({
   selector: 'app-tapaxe-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, NfcScanner],
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, RouterLink, NfcScanner],
   templateUrl: './tapaxe-admin-dashboard.html',
   styleUrl: './tapaxe-admin-dashboard.scss',
 })

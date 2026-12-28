@@ -1,0 +1,435 @@
+<div class="subnav" role="tablist" aria-label="Curriculum Sections">
+  <button type="button" class="subnav__tab" [class.subnav__tab--active]="activeSection() === 'mappings'" (click)="setSection('mappings')">Pathways &amp; Subjects</button>
+  <button type="button" class="subnav__tab" [class.subnav__tab--active]="activeSection() === 'chapters'" (click)="setSection('chapters')">Chapters &amp; Topics</button>
+  <button type="button" class="subnav__tab" [class.subnav__tab--active]="activeSection() === 'categories'" (click)="setSection('categories')">Categories</button>
+  <button type="button" class="subnav__tab" [class.subnav__tab--active]="activeSection() === 'boards'" (click)="setSection('boards')">Boards</button>
+  <button type="button" class="subnav__tab" [class.subnav__tab--active]="activeSection() === 'years'" (click)="setSection('years')">Academic Years</button>
+  <button type="button" class="subnav__tab" [class.subnav__tab--active]="activeSection() === 'classes'" (click)="setSection('classes')">Class Levels</button>
+  <button type="button" class="subnav__tab" [class.subnav__tab--active]="activeSection() === 'programmes'" (click)="setSection('programmes')">Programmes</button>
+  <button type="button" class="subnav__tab" [class.subnav__tab--active]="activeSection() === 'options'" (click)="setSection('options')">Learning Options</button>
+  <button type="button" class="subnav__tab" [class.subnav__tab--active]="activeSection() === 'subjects'" (click)="setSection('subjects')">Subject Catalog</button>
+</div>
+
+@if (feedback(); as msg) {
+  <div class="el-alert" [class.el-alert--error]="msg.type === 'error'" [class.el-alert--success]="msg.type === 'success'" role="status">
+    <div class="el-alert__body">
+      <mat-icon aria-hidden="true">{{ msg.type === 'error' ? 'error_outline' : 'check_circle' }}</mat-icon>
+      <span>{{ msg.text }}</span>
+    </div>
+    <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="feedback.set(null)">Dismiss</button>
+  </div>
+}
+
+<!-- 1. CURRICULUM PATHWAYS & MAPPED SUBJECTS -->
+@if (activeSection() === 'mappings') {
+  <section class="el-card">
+    <div class="section-head">
+      <div>
+        <h2>Curriculum Pathways</h2>
+        <p>Manage concrete class pathways and bind subjects with learning options.</p>
+      </div>
+    </div>
+
+    <form class="el-form-grid" (ngSubmit)="saveMapping()">
+      <div class="el-field">
+        <label>Academic Year *</label>
+        <select name="mYear" [(ngModel)]="mappingForm().academicYearId" required>
+          <option [ngValue]="null">Select year...</option>
+          @for (y of academicYears(); track y.id) { <option [ngValue]="y.id">{{ y.yearCode }} ({{ y.displayName }})</option> }
+        </select>
+      </div>
+      <div class="el-field">
+        <label>Category *</label>
+        <select name="mCat" [(ngModel)]="mappingForm().categoryId" required>
+          <option [ngValue]="null">Select category...</option>
+          @for (c of categories(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+        </select>
+      </div>
+      <div class="el-field">
+        <label>Board (optional for KG/PUC)</label>
+        <select name="mBoard" [(ngModel)]="mappingForm().boardId">
+          <option [ngValue]="null">None (Board-independent)</option>
+          @for (b of boards(); track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
+        </select>
+      </div>
+      <div class="el-field">
+        <label>Class Level *</label>
+        <select name="mClass" [(ngModel)]="mappingForm().classLevelId" required>
+          <option [ngValue]="null">Select class...</option>
+          @for (cl of classLevels(); track cl.id) { <option [ngValue]="cl.id">{{ cl.name }}</option> }
+        </select>
+      </div>
+      <div class="el-field">
+        <label>Programme (optional)</label>
+        <select name="mProg" [(ngModel)]="mappingForm().programmeId">
+          <option [ngValue]="null">None</option>
+          @for (p of programmes(); track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+        </select>
+      </div>
+      <div class="el-field">
+        <label>Pathway Code *</label>
+        <input name="mCode" [(ngModel)]="mappingForm().pathwayCode" placeholder="e.g. SCHOOL_CBSE_C7_2025_26" required />
+      </div>
+      <div class="el-field">
+        <label>Pathway Name *</label>
+        <input name="mName" [(ngModel)]="mappingForm().pathwayName" placeholder="e.g. CBSE Class 7" required />
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="el-btn el-btn--primary">{{ mappingForm().id ? 'Update Pathway' : 'Create Pathway' }}</button>
+        @if (mappingForm().id) {
+          <button type="button" class="el-btn el-btn--secondary" (click)="mappingForm.set({ id: null, academicYearId: null, categoryId: null, boardId: null, classLevelId: null, programmeId: null, pathwayCode: '', pathwayName: '' })">Cancel</button>
+        }
+      </div>
+    </form>
+
+    <div class="el-table-wrap mt-16">
+      <table class="el-table">
+        <thead>
+          <tr><th>Pathway</th><th>Category / Board / Class</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (m of mappings(); track m.id) {
+            <tr [class.row-selected]="selectedMappingId() === m.id">
+              <td><strong>{{ m.pathwayName }}</strong><div class="muted">{{ m.pathwayCode }}</div></td>
+              <td>{{ m.categoryName }} · {{ m.boardCode || 'No Board' }} · {{ m.classLevelName }} {{ m.programmeCode ? '· ' + m.programmeCode : '' }}</td>
+              <td><span class="el-badge" [class.el-badge--success]="m.isActive" [class.el-badge--muted]="!m.isActive">{{ m.isActive ? 'ACTIVE' : 'INACTIVE' }}</span></td>
+              <td class="cell-actions">
+                <button type="button" class="el-btn el-btn--sm el-btn--ghost" (click)="onSelectMapping(m.id)">Manage Subjects</button>
+                <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editMapping(m)">Edit</button>
+                <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleMappingStatus(m)">{{ m.isActive ? 'Deactivate' : 'Activate' }}</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (selectedMapping(); as sel) {
+    <section class="el-card">
+      <div class="section-head">
+        <div>
+          <h2>Subjects in {{ sel.pathwayName }}</h2>
+          <p>Bind subjects and choose allowed learning options (Animation, Notes, Solutions, Worksheet, PPT).</p>
+        </div>
+      </div>
+
+      <form class="el-form-grid" (ngSubmit)="attachSubjectToSelectedMapping()">
+        <div class="el-field">
+          <label>Subject *</label>
+          <select name="aSubj" [(ngModel)]="attachSubjectForm().subjectId" required>
+            <option [ngValue]="null">Select subject...</option>
+            @for (s of subjects(); track s.id) { <option [ngValue]="s.id">{{ s.name }} ({{ s.code }})</option> }
+          </select>
+        </div>
+        <div class="el-field">
+          <label>Display Order *</label>
+          <input type="number" min="1" name="aOrder" [(ngModel)]="attachSubjectForm().displayOrder" required />
+        </div>
+        <div class="el-field">
+          <label>Enabled Learning Options</label>
+          <div class="check-pills">
+            @for (opt of learningOptions(); track opt.id) {
+              <label class="check-pill">
+                <input type="checkbox" [checked]="attachSubjectForm().learningOptionIds.includes(opt.id)" (change)="toggleAttachOption(opt.id)" />
+                <span>{{ opt.name }}</span>
+              </label>
+            }
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="el-btn el-btn--primary">Link Subject</button>
+        </div>
+      </form>
+
+      <div class="el-table-wrap mt-16">
+        <table class="el-table">
+          <thead>
+            <tr><th>Order</th><th>Subject</th><th>Enabled Options</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            @for (ms of mappingSubjects(); track ms.id) {
+              <tr>
+                <td>#{{ ms.displayOrder }}</td>
+                <td><strong>{{ ms.subjectName }}</strong><div class="muted">{{ ms.subjectCode }}</div></td>
+                <td>
+                  @if (editingMappingOptionsFor() === ms.id) {
+                    <div class="check-pills">
+                      @for (opt of learningOptions(); track opt.id) {
+                        <label class="check-pill">
+                          <input type="checkbox" [checked]="editingOptionIds().includes(opt.id)" (change)="toggleEditingMappingOption(opt.id)" />
+                          <span>{{ opt.name }}</span>
+                        </label>
+                      }
+                    </div>
+                  } @else {
+                    <div class="chip-row">
+                      @for (opt of ms.enabledOptions; track opt.id) {
+                        <span class="el-badge el-badge--info">{{ opt.name }}</span>
+                      }
+                    </div>
+                  }
+                </td>
+                <td><span class="el-badge" [class.el-badge--success]="ms.isActive" [class.el-badge--muted]="!ms.isActive">{{ ms.isActive ? 'ACTIVE' : 'INACTIVE' }}</span></td>
+                <td class="cell-actions">
+                  @if (editingMappingOptionsFor() === ms.id) {
+                    <button type="button" class="el-btn el-btn--sm el-btn--primary" (click)="saveMappingSubjectOptions(ms.id)">Save Options</button>
+                    <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editingMappingOptionsFor.set(null)">Cancel</button>
+                  } @else {
+                    <button type="button" class="el-btn el-btn--sm el-btn--ghost" (click)="startEditMappingOptions(ms)">Edit Options</button>
+                    <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleMappingSubjectStatus(ms)">{{ ms.isActive ? 'Deactivate' : 'Activate' }}</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+}
+
+<!-- 2. CHAPTERS & TOPICS -->
+@if (activeSection() === 'chapters') {
+  <section class="el-card">
+    <div class="section-head">
+      <div><h2>Chapters &amp; Topics Syllabus Builder</h2><p>Select pathway and mapped subject to author chapters and topics.</p></div>
+    </div>
+
+    <div class="el-form-grid">
+      <div class="el-field">
+        <label>Pathway</label>
+        <select name="chMap" [ngModel]="selectedMappingId()" (ngModelChange)="onSelectMapping($event)">
+          <option [ngValue]="null">Select pathway...</option>
+          @for (m of mappings(); track m.id) { <option [ngValue]="m.id">{{ m.pathwayName }}</option> }
+        </select>
+      </div>
+      <div class="el-field">
+        <label>Subject</label>
+        <select name="chSubj" [ngModel]="selectedMappingSubjectId()" (ngModelChange)="onSelectMappingSubject($event)">
+          <option [ngValue]="null">Select subject...</option>
+          @for (ms of mappingSubjects(); track ms.id) { <option [ngValue]="ms.id">{{ ms.subjectName }}</option> }
+        </select>
+      </div>
+    </div>
+
+    @if (selectedMappingSubjectId()) {
+      <form class="el-form-grid mt-16" (ngSubmit)="saveChapter()">
+        <div class="el-field">
+          <label>Chapter # *</label>
+          <input type="number" min="1" name="chNum" [(ngModel)]="chapterForm().chapterNumber" required />
+        </div>
+        <div class="el-field">
+          <label>Chapter Title *</label>
+          <input name="chTitle" [(ngModel)]="chapterForm().title" placeholder="Chapter title" required />
+        </div>
+        <div class="el-field">
+          <label>Description</label>
+          <input name="chDesc" [(ngModel)]="chapterForm().description" placeholder="Optional syllabus summary" />
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="el-btn el-btn--primary">{{ chapterForm().id ? 'Update Chapter' : 'Add Chapter' }}</button>
+        </div>
+      </form>
+
+      <div class="el-table-wrap mt-16">
+        <table class="el-table">
+          <thead><tr><th>#</th><th>Title</th><th>Publish State</th><th>Active</th><th>Actions</th></tr></thead>
+          <tbody>
+            @for (ch of chapters(); track ch.id) {
+              <tr [class.row-selected]="selectedChapterId() === ch.id">
+                <td>{{ ch.chapterNumber }}</td>
+                <td><strong>{{ ch.title }}</strong><div class="muted">{{ ch.description }}</div></td>
+                <td><span class="el-badge" [class.el-badge--success]="ch.status === 'PUBLISHED'" [class.el-badge--warn]="ch.status !== 'PUBLISHED'">{{ ch.status }}</span></td>
+                <td><span class="el-badge" [class.el-badge--success]="ch.isActive" [class.el-badge--muted]="!ch.isActive">{{ ch.isActive ? 'ACTIVE' : 'INACTIVE' }}</span></td>
+                <td class="cell-actions">
+                  <button type="button" class="el-btn el-btn--sm el-btn--ghost" (click)="onSelectChapter(ch.id)">Topics</button>
+                  <button type="button" class="el-btn el-btn--sm el-btn--primary" (click)="toggleChapterPublish(ch)">{{ ch.status === 'PUBLISHED' ? 'Unpublish' : 'Publish' }}</button>
+                  <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editChapter(ch)">Edit</button>
+                  <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleChapterStatus(ch)">{{ ch.isActive ? 'Deactivate' : 'Activate' }}</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (selectedChapterId()) {
+      <div class="topic-divider">
+        <h3>Topics in Selected Chapter</h3>
+        <form class="el-form-grid" (ngSubmit)="saveTopic()">
+          <div class="el-field">
+            <label>Topic # *</label>
+            <input type="number" min="1" name="tpNum" [(ngModel)]="topicForm().topicNumber" required />
+          </div>
+          <div class="el-field">
+            <label>Topic Title *</label>
+            <input name="tpTitle" [(ngModel)]="topicForm().title" placeholder="Topic title" required />
+          </div>
+          <div class="el-field">
+            <label>Description</label>
+            <input name="tpDesc" [(ngModel)]="topicForm().description" placeholder="Optional topic note" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="el-btn el-btn--primary">{{ topicForm().id ? 'Update Topic' : 'Add Topic' }}</button>
+          </div>
+        </form>
+
+        <div class="el-table-wrap mt-16">
+          <table class="el-table">
+            <thead><tr><th>#</th><th>Topic Title</th><th>Active</th><th>Actions</th></tr></thead>
+            <tbody>
+              @for (tp of topics(); track tp.id) {
+                <tr>
+                  <td>{{ tp.topicNumber }}</td>
+                  <td><strong>{{ tp.title }}</strong><div class="muted">{{ tp.description }}</div></td>
+                  <td><span class="el-badge" [class.el-badge--success]="tp.isActive" [class.el-badge--muted]="!tp.isActive">{{ tp.isActive ? 'ACTIVE' : 'INACTIVE' }}</span></td>
+                  <td class="cell-actions">
+                    <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editTopic(tp)">Edit</button>
+                    <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleTopicStatus(tp)">{{ tp.isActive ? 'Deactivate' : 'Activate' }}</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </section>
+}
+
+<!-- 3. CATEGORIES -->
+@if (activeSection() === 'categories') {
+  <section class="el-card">
+    <h2>Categories</h2>
+    <form class="el-form-grid" (ngSubmit)="saveCategory()">
+      <div class="el-field"><label>Code *</label><input name="cCode" [(ngModel)]="categoryForm().code" required /></div>
+      <div class="el-field"><label>Name *</label><input name="cName" [(ngModel)]="categoryForm().name" required /></div>
+      <div class="el-field"><label>Order *</label><input type="number" name="cOrd" [(ngModel)]="categoryForm().displayOrder" required /></div>
+      <div class="el-field"><label>Description</label><input name="cDesc" [(ngModel)]="categoryForm().description" /></div>
+      <div class="form-actions"><button type="submit" class="el-btn el-btn--primary">{{ categoryForm().id ? 'Update' : 'Create' }}</button></div>
+    </form>
+    <div class="el-table-wrap mt-16"><table class="el-table"><thead><tr><th>Order</th><th>Code</th><th>Name</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      @for (c of categories(); track c.id) {
+        <tr><td>{{ c.displayOrder }}</td><td>{{ c.code }}</td><td>{{ c.name }}</td><td>{{ c.isActive ? 'ACTIVE' : 'INACTIVE' }}</td>
+        <td class="cell-actions"><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editCategory(c)">Edit</button><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleCategoryStatus(c)">{{ c.isActive ? 'Deactivate' : 'Activate' }}</button></td></tr>
+      }
+    </tbody></table></div>
+  </section>
+}
+
+<!-- 4. BOARDS -->
+@if (activeSection() === 'boards') {
+  <section class="el-card">
+    <h2>Boards</h2>
+    <form class="el-form-grid" (ngSubmit)="saveBoard()">
+      <div class="el-field"><label>Code *</label><input name="bCode" [(ngModel)]="boardForm().code" required /></div>
+      <div class="el-field"><label>Name *</label><input name="bName" [(ngModel)]="boardForm().name" required /></div>
+      <div class="form-actions"><button type="submit" class="el-btn el-btn--primary">{{ boardForm().id ? 'Update' : 'Create' }}</button></div>
+    </form>
+    <div class="el-table-wrap mt-16"><table class="el-table"><thead><tr><th>Code</th><th>Name</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      @for (b of boards(); track b.id) {
+        <tr><td>{{ b.code }}</td><td>{{ b.name }}</td><td>{{ b.isActive ? 'ACTIVE' : 'INACTIVE' }}</td>
+        <td class="cell-actions"><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editBoard(b)">Edit</button><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleBoardStatus(b)">{{ b.isActive ? 'Deactivate' : 'Activate' }}</button></td></tr>
+      }
+    </tbody></table></div>
+  </section>
+}
+
+<!-- 5. ACADEMIC YEARS -->
+@if (activeSection() === 'years') {
+  <section class="el-card">
+    <h2>Academic Years</h2>
+    <form class="el-form-grid" (ngSubmit)="saveYear()">
+      <div class="el-field"><label>Year Code *</label><input name="yCode" [(ngModel)]="yearForm().yearCode" placeholder="2025-26" required /></div>
+      <div class="el-field"><label>Display Name *</label><input name="yName" [(ngModel)]="yearForm().displayName" required /></div>
+      <div class="el-field"><label>Start Date</label><input type="date" name="yStart" [(ngModel)]="yearForm().startDate" /></div>
+      <div class="el-field"><label>End Date</label><input type="date" name="yEnd" [(ngModel)]="yearForm().endDate" /></div>
+      <label class="check-pill"><input type="checkbox" name="yCur" [(ngModel)]="yearForm().isCurrent" /> <span>Current Year</span></label>
+      <div class="form-actions"><button type="submit" class="el-btn el-btn--primary">{{ yearForm().id ? 'Update' : 'Create' }}</button></div>
+    </form>
+    <div class="el-table-wrap mt-16"><table class="el-table"><thead><tr><th>Code</th><th>Display Name</th><th>Current</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      @for (y of academicYears(); track y.id) {
+        <tr><td>{{ y.yearCode }}</td><td>{{ y.displayName }}</td><td>{{ y.isCurrent ? 'Yes' : 'No' }}</td><td>{{ y.isActive ? 'ACTIVE' : 'INACTIVE' }}</td>
+        <td class="cell-actions"><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editYear(y)">Edit</button><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleYearStatus(y)">{{ y.isActive ? 'Deactivate' : 'Activate' }}</button></td></tr>
+      }
+    </tbody></table></div>
+  </section>
+}
+
+<!-- 6. CLASS LEVELS -->
+@if (activeSection() === 'classes') {
+  <section class="el-card">
+    <h2>Class Levels &amp; Alias Map</h2>
+    <form class="el-form-grid" (ngSubmit)="saveClassLevel()">
+      <div class="el-field"><label>Code *</label><input name="clCode" [(ngModel)]="classForm().code" placeholder="CLASS_7" required /></div>
+      <div class="el-field"><label>Name *</label><input name="clName" [(ngModel)]="classForm().name" placeholder="Class 7" required /></div>
+      <div class="el-field"><label>Grade Order *</label><input type="number" name="clOrd" [(ngModel)]="classForm().gradeOrder" required /></div>
+      <div class="el-field"><label>Aliases (comma-separated) *</label><input name="clAli" [(ngModel)]="classForm().classAliases" placeholder="7,Class 7,Grade 7,VII" required /></div>
+      <div class="form-actions"><button type="submit" class="el-btn el-btn--primary">{{ classForm().id ? 'Update' : 'Create' }}</button></div>
+    </form>
+    <div class="el-table-wrap mt-16"><table class="el-table"><thead><tr><th>Order</th><th>Code</th><th>Name</th><th>Aliases</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      @for (c of classLevels(); track c.id) {
+        <tr><td>{{ c.gradeOrder }}</td><td>{{ c.code }}</td><td>{{ c.name }}</td><td class="muted">{{ c.classAliases }}</td><td>{{ c.isActive ? 'ACTIVE' : 'INACTIVE' }}</td>
+        <td class="cell-actions"><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editClassLevel(c)">Edit</button><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleClassStatus(c)">{{ c.isActive ? 'Deactivate' : 'Activate' }}</button></td></tr>
+      }
+    </tbody></table></div>
+  </section>
+}
+
+<!-- 7. PROGRAMMES -->
+@if (activeSection() === 'programmes') {
+  <section class="el-card">
+    <h2>Programmes</h2>
+    <form class="el-form-grid" (ngSubmit)="saveProgramme()">
+      <div class="el-field"><label>Code *</label><input name="pCode" [(ngModel)]="programmeForm().code" required /></div>
+      <div class="el-field"><label>Name *</label><input name="pName" [(ngModel)]="programmeForm().name" required /></div>
+      <div class="form-actions"><button type="submit" class="el-btn el-btn--primary">{{ programmeForm().id ? 'Update' : 'Create' }}</button></div>
+    </form>
+    <div class="el-table-wrap mt-16"><table class="el-table"><thead><tr><th>Code</th><th>Name</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      @for (p of programmes(); track p.id) {
+        <tr><td>{{ p.code }}</td><td>{{ p.name }}</td><td>{{ p.isActive ? 'ACTIVE' : 'INACTIVE' }}</td>
+        <td class="cell-actions"><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editProgramme(p)">Edit</button><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleProgrammeStatus(p)">{{ p.isActive ? 'Deactivate' : 'Activate' }}</button></td></tr>
+      }
+    </tbody></table></div>
+  </section>
+}
+
+<!-- 8. LEARNING OPTIONS -->
+@if (activeSection() === 'options') {
+  <section class="el-card">
+    <h2>Learning Options</h2>
+    <form class="el-form-grid" (ngSubmit)="saveLearningOption()">
+      <div class="el-field"><label>Code *</label><input name="oCode" [(ngModel)]="optionForm().code" required /></div>
+      <div class="el-field"><label>Name *</label><input name="oName" [(ngModel)]="optionForm().name" required /></div>
+      <div class="el-field"><label>Order *</label><input type="number" name="oOrd" [(ngModel)]="optionForm().displayOrder" required /></div>
+      <label class="check-pill"><input type="checkbox" name="oVid" [(ngModel)]="optionForm().requiresVideoSession" /> <span>Requires Animation Video Session (25-min idle guard)</span></label>
+      <div class="form-actions"><button type="submit" class="el-btn el-btn--primary">{{ optionForm().id ? 'Update' : 'Create' }}</button></div>
+    </form>
+    <div class="el-table-wrap mt-16"><table class="el-table"><thead><tr><th>Order</th><th>Code</th><th>Name</th><th>Video Session</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      @for (o of learningOptions(); track o.id) {
+        <tr><td>{{ o.displayOrder }}</td><td>{{ o.code }}</td><td>{{ o.name }}</td><td>{{ o.requiresVideoSession ? 'Required' : 'No' }}</td><td>{{ o.isActive ? 'ACTIVE' : 'INACTIVE' }}</td>
+        <td class="cell-actions"><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editLearningOption(o)">Edit</button><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleLearningOptionStatus(o)">{{ o.isActive ? 'Deactivate' : 'Activate' }}</button></td></tr>
+      }
+    </tbody></table></div>
+  </section>
+}
+
+<!-- 9. SUBJECT CATALOG -->
+@if (activeSection() === 'subjects') {
+  <section class="el-card">
+    <h2>Subject Catalog</h2>
+    <form class="el-form-grid" (ngSubmit)="saveSubject()">
+      <div class="el-field"><label>Code *</label><input name="sCode" [(ngModel)]="subjectForm().code" required /></div>
+      <div class="el-field"><label>Name *</label><input name="sName" [(ngModel)]="subjectForm().name" required /></div>
+      <div class="form-actions"><button type="submit" class="el-btn el-btn--primary">{{ subjectForm().id ? 'Update' : 'Create' }}</button></div>
+    </form>
+    <div class="el-table-wrap mt-16"><table class="el-table"><thead><tr><th>Code</th><th>Name</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      @for (s of subjects(); track s.id) {
+        <tr><td>{{ s.code }}</td><td>{{ s.name }}</td><td>{{ s.isActive ? 'ACTIVE' : 'INACTIVE' }}</td>
+        <td class="cell-actions"><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="editSubject(s)">Edit</button><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleSubjectStatus(s)">{{ s.isActive ? 'Deactivate' : 'Activate' }}</button></td></tr>
+      }
+    </tbody></table></div>
+  </section>
+}

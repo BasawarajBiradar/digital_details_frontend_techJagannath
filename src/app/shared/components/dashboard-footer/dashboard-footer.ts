@@ -77,6 +77,11 @@ export class DashboardFooter {
 
     if (this.role() === 'student') {
       baseItems.push({ label: 'My Grades', icon: 'school', route: '/student/grades' });
+      baseItems.push({ label: 'Bus', icon: 'directions_bus', route: '/student/bus-tracking' });
+    }
+
+    if (isSchoolAdmin) {
+      baseItems.push({ label: 'Drivers', icon: 'directions_bus', route: '/school-admin/drivers' });
     }
 
     baseItems.push({
@@ -84,6 +89,14 @@ export class DashboardFooter {
       icon: 'campaign',
       route: roleRoutes.notice,
     });
+
+    if (this.role() === 'student') {
+      baseItems.push({
+        label: 'E-Learning',
+        icon: 'menu_book',
+        route: '/student/elearning',
+      });
+    }
 
     return baseItems;
   });

@@ -1,0 +1,159 @@
+@if (feedback(); as msg) {
+  <div class="el-alert" [class.el-alert--error]="msg.type === 'error'" [class.el-alert--success]="msg.type === 'success'" role="status">
+    <div class="el-alert__body">
+      <mat-icon aria-hidden="true">{{ msg.type === 'error' ? 'error_outline' : 'check_circle' }}</mat-icon>
+      <span>{{ msg.text }}</span>
+    </div>
+    <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="feedback.set(null)">Dismiss</button>
+  </div>
+}
+
+<section class="el-card">
+  <div class="section-head">
+    <div>
+      <h2>Central School E-Learning Configuration</h2>
+      <p>Only Tapex Super Admin configures school board, academic year and enabled curriculum pathways.</p>
+    </div>
+    <div class="search-bar">
+      <input type="text" [(ngModel)]="schoolSearch" (keyup.enter)="loadSchools()" placeholder="Search school name..." aria-label="Search school" />
+      <button type="button" class="el-btn el-btn--secondary" (click)="loadSchools()">Search</button>
+    </div>
+  </div>
+
+  <div class="el-table-wrap">
+    <table class="el-table">
+      <thead><tr><th>ID</th><th>School</th><th>Board</th><th>Year</th><th>Readiness</th><th>Action</th></tr></thead>
+      <tbody>
+        @for (s of schools(); track s.schoolId) {
+          <tr [class.row-selected]="selectedConfig()?.schoolId === s.schoolId">
+            <td>#{{ s.schoolId }}</td>
+            <td><strong>{{ s.schoolName }}</strong><div class="muted">{{ s.emailId }}</div></td>
+            <td>{{ s.boardCode || 'Not Set' }}</td>
+            <td>{{ s.academicYearCode || 'Not Set' }}</td>
+            <td>
+              <span class="el-badge" [class.el-badge--success]="s.readinessStatus === 'READY'" [class.el-badge--warn]="s.readinessStatus !== 'READY'">
+                {{ s.readinessStatus }}
+              </span>
+            </td>
+            <td><button type="button" class="el-btn el-btn--sm el-btn--ghost" (click)="selectSchool(s.schoolId)">Configure</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (selectedConfig(); as cfg) {
+    <div class="config-drawer">
+      <div class="section-head">
+        <div>
+          <h3>Configure: {{ cfg.schoolName }}</h3>
+          <p>Readiness: <strong>{{ cfg.readinessStatus }}</strong></p>
+        </div>
+      </div>
+
+      @if (cfg.missingRequirements.length > 0) {
+        <div class="el-alert el-alert--warn">
+          <div class="el-alert__body">
+            <mat-icon aria-hidden="true">warning_amber</mat-icon>
+            <div>
+              <strong>Missing Requirements:</strong>
+              <span>{{ cfg.missingRequirements.join(', ') }}</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <form class="el-form-grid mt-12" (ngSubmit)="saveSchoolConfig()">
+        <div class="el-field">
+          <label>Board</label>
+          <select name="scBoard" [(ngModel)]="configForm().boardId">
+            <option [ngValue]="null">None / Board-independent</option>
+            @for (b of boards(); track b.id) { <option [ngValue]="b.id">{{ b.name }} ({{ b.code }})</option> }
+          </select>
+        </div>
+        <div class="el-field">
+          <label>Academic Year *</label>
+          <select name="scYear" [(ngModel)]="configForm().academicYearId" required>
+            <option [ngValue]="null">Select year...</option>
+            @for (y of years(); track y.id) { <option [ngValue]="y.id">{{ y.yearCode }} ({{ y.displayName }})</option> }
+          </select>
+        </div>
+        <label class="check-pill">
+          <input type="checkbox" name="scActive" [(ngModel)]="configForm().isActive" />
+          <span>Configuration Active</span>
+        </label>
+      </form>
+
+      <div class="pathway-picker mt-12">
+        <div class="picker-label">Enabled Pathways ({{ configForm().enabledPathwayCodes.length }} selected)</div>
+        <div class="pathway-grid">
+          @for (m of allMappings(); track m.id) {
+            <label class="check-pill">
+              <input type="checkbox" [checked]="configForm().enabledPathwayCodes.includes(m.pathwayCode)" (change)="togglePathwayCode(m.pathwayCode)" />
+              <span>{{ m.pathwayName }}</span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <div class="mt-12">
+        <button type="button" class="el-btn el-btn--primary" [disabled]="saving()" (click)="saveSchoolConfig()">Save School Configuration</button>
+      </div>
+    </div>
+  }
+</section>
+
+<!-- STUDENT ACADEMIC OVERRIDES -->
+<section class="el-card">
+  <div class="section-head">
+    <div>
+      <h2>Student Academic Overrides</h2>
+      <p>Central Tapex Admin exceptions (`GRANT_EXTRA_PATHWAY` or `CLASS_CORRECTION`) for individual students.</p>
+    </div>
+    <div class="search-bar">
+      <input type="number" [(ngModel)]="overrideFilterSchoolId" placeholder="School ID" aria-label="Filter School ID" />
+      <input type="number" [(ngModel)]="overrideFilterStudentId" placeholder="Student User ID" aria-label="Filter Student User ID" />
+      <button type="button" class="el-btn el-btn--secondary" (click)="loadOverrides()">Filter</button>
+    </div>
+  </div>
+
+  <form class="el-form-grid" (ngSubmit)="createOverride()">
+    <div class="el-field"><label>Student User ID *</label><input type="number" name="oStudent" [(ngModel)]="overrideForm().studentUserId" required /></div>
+    <div class="el-field">
+      <label>Pathway Mapping *</label>
+      <select name="oMap" [(ngModel)]="overrideForm().mappingId" required>
+        <option [ngValue]="null">Select pathway...</option>
+        @for (m of allMappings(); track m.id) { <option [ngValue]="m.id">{{ m.pathwayName }} ({{ m.pathwayCode }})</option> }
+      </select>
+    </div>
+    <div class="el-field">
+      <label>Override Type *</label>
+      <select name="oType" [(ngModel)]="overrideForm().overrideType" required>
+        <option value="GRANT_EXTRA_PATHWAY">GRANT_EXTRA_PATHWAY</option>
+        <option value="CLASS_CORRECTION">CLASS_CORRECTION</option>
+      </select>
+    </div>
+    <div class="el-field"><label>Reason *</label><input name="oReason" [(ngModel)]="overrideForm().reason" placeholder="Audit justification" required /></div>
+    <div class="el-field"><label>Expires At (optional ISO)</label><input type="datetime-local" name="oExp" [(ngModel)]="overrideForm().expiresAt" /></div>
+    <div class="form-actions"><button type="submit" class="el-btn el-btn--primary" [disabled]="saving()">Grant Override</button></div>
+  </form>
+
+  <div class="el-table-wrap mt-12">
+    <table class="el-table">
+      <thead><tr><th>Student</th><th>School</th><th>Pathway</th><th>Type</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        @for (o of overrides(); track o.id) {
+          <tr>
+            <td><strong>{{ o.studentName || ('User #' + o.studentUserId) }}</strong><div class="muted">ID: {{ o.studentUserId }}</div></td>
+            <td>#{{ o.schoolId }}</td>
+            <td>{{ o.pathwayName }}</td>
+            <td><span class="el-badge el-badge--info">{{ o.overrideType }}</span></td>
+            <td>{{ o.reason }}</td>
+            <td><span class="el-badge" [class.el-badge--success]="o.isActive" [class.el-badge--muted]="!o.isActive">{{ o.isActive ? 'ACTIVE' : 'REVOKED' }}</span></td>
+            <td><button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="toggleOverride(o)">{{ o.isActive ? 'Revoke' : 'Reactivate' }}</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

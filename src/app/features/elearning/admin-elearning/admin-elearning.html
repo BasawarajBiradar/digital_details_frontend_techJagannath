@@ -1,0 +1,154 @@
+<div class="el-page">
+  <div class="el-container">
+    <header class="el-card el-hero">
+      <div class="el-hero__leading">
+        <div class="el-hero__icon">
+          <mat-icon aria-hidden="true">menu_book</mat-icon>
+        </div>
+        <div>
+          <span class="el-hero__kicker">Jagannath Tech Solutions · Central E-Learning CMS</span>
+          <h1>TAPAXE E-Learning Management</h1>
+          <p>Centralized curriculum masters, 3-step media upload pipeline, school readiness configuration and audit history.</p>
+        </div>
+      </div>
+      <a class="el-btn el-btn--secondary" routerLink="/tapaxe-admin-dashboard">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        <span>Admin Hub</span>
+      </a>
+    </header>
+
+    <nav class="primary-tabs" aria-label="E-Learning Management Sections">
+      <button type="button" class="primary-tabs__btn" [class.primary-tabs__btn--active]="activeTab() === 'dashboard'" (click)="setTab('dashboard')">
+        <mat-icon aria-hidden="true">dashboard</mat-icon>
+        <span>E-Learning Dashboard</span>
+      </button>
+      <button type="button" class="primary-tabs__btn" [class.primary-tabs__btn--active]="activeTab() === 'resources' && resourceMode() === 'upload'" (click)="setTab('resources', 'upload')">
+        <mat-icon aria-hidden="true">cloud_upload</mat-icon>
+        <span>Upload Content</span>
+      </button>
+      <button type="button" class="primary-tabs__btn" [class.primary-tabs__btn--active]="activeTab() === 'resources' && resourceMode() === 'manage'" (click)="setTab('resources', 'manage')">
+        <mat-icon aria-hidden="true">inventory_2</mat-icon>
+        <span>Manage Content</span>
+      </button>
+      <button type="button" class="primary-tabs__btn" [class.primary-tabs__btn--active]="activeTab() === 'curriculum'" (click)="setTab('curriculum')">
+        <mat-icon aria-hidden="true">account_tree</mat-icon>
+        <span>Curriculum &amp; Masters</span>
+      </button>
+      <button type="button" class="primary-tabs__btn" [class.primary-tabs__btn--active]="activeTab() === 'schools'" (click)="setTab('schools')">
+        <mat-icon aria-hidden="true">domain</mat-icon>
+        <span>Schools &amp; Overrides</span>
+      </button>
+      <button type="button" class="primary-tabs__btn" [class.primary-tabs__btn--active]="activeTab() === 'audit'" (click)="setTab('audit')">
+        <mat-icon aria-hidden="true">history</mat-icon>
+        <span>Audit &amp; Policy</span>
+      </button>
+    </nav>
+
+    @if (activeTab() === 'dashboard') {
+      <section class="dash-kpis">
+        <article class="el-card kpi-card">
+          <span>Active Pathways</span>
+          <strong>{{ totalMappings() }}</strong>
+          <small>Configured board/class tracks</small>
+        </article>
+        <article class="el-card kpi-card">
+          <span>Schools Ready</span>
+          <strong>{{ readySchools() }} / {{ totalSchools() }}</strong>
+          <small>Centres configured for E-Learning</small>
+        </article>
+        <article class="el-card kpi-card">
+          <span>Published Resources</span>
+          <strong>{{ publishedResources() }} / {{ totalResources() }}</strong>
+          <small>Validated &amp; student-visible</small>
+        </article>
+      </section>
+
+      <section class="el-card">
+        <h2>Quick CMS Workflows</h2>
+        <div class="quick-grid">
+          <button type="button" class="quick-card" (click)="setTab('resources', 'upload')">
+            <mat-icon aria-hidden="true">cloud_upload</mat-icon>
+            <div><strong>Upload Learning Content</strong><span>3-step S3 upload, transcode &amp; publish</span></div>
+          </button>
+          <button type="button" class="quick-card" (click)="setTab('resources', 'manage')">
+            <mat-icon aria-hidden="true">inventory_2</mat-icon>
+            <div><strong>Manage Content Inventory</strong><span>Search, filter, preview &amp; publish</span></div>
+          </button>
+          <button type="button" class="quick-card" (click)="setTab('curriculum')">
+            <mat-icon aria-hidden="true">account_tree</mat-icon>
+            <div><strong>Curriculum &amp; Masters</strong><span>Categories, boards, classes, chapters</span></div>
+          </button>
+          <button type="button" class="quick-card" (click)="setTab('schools')">
+            <mat-icon aria-hidden="true">domain</mat-icon>
+            <div><strong>School Config &amp; Overrides</strong><span>Assign pathways &amp; student exceptions</span></div>
+          </button>
+        </div>
+      </section>
+
+      <section class="el-card">
+        <h2>Recent E-Learning Activity</h2>
+        <div class="el-table-wrap">
+          <table class="el-table">
+            <thead><tr><th>Time</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+            <tbody>
+              @for (log of recentLogs(); track log.id) {
+                <tr>
+                  <td class="muted">{{ log.createdAt | date:'short' }}</td>
+                  <td><span class="el-badge el-badge--info">{{ log.actionType }}</span></td>
+                  <td>{{ log.entityType }} #{{ log.entityId ?? '-' }}</td>
+                  <td class="muted">{{ log.details || '-' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="el-empty">No E-Learning audit events recorded yet.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @else if (activeTab() === 'curriculum') {
+      <app-admin-curriculum-panel />
+    } @else if (activeTab() === 'schools') {
+      <app-admin-schools-panel />
+    } @else if (activeTab() === 'resources') {
+      <app-admin-resources-panel [initialMode]="resourceMode()" />
+    } @else if (activeTab() === 'audit') {
+      <section class="el-card policy-card">
+        <h2>Platform Media &amp; Session Guardrails</h2>
+        <p class="muted">Enforced by Phase 3.3 backend policy: Video up to 500 MB · Animation video up to 300 MB (25m idle guard, 23m warning) · PPT/PPTX up to 100 MB (PDF preview preserved alongside original) · PDF up to 50 MB · Images up to 15 MB.</p>
+      </section>
+
+      <section class="el-card">
+        <div class="audit-head">
+          <div>
+            <h2>E-Learning Audit History</h2>
+            <p>Immutable audit trail of curriculum changes, school configs, uploads and animation sessions.</p>
+          </div>
+          <div class="audit-filters">
+            <input type="text" [(ngModel)]="auditActionFilter" placeholder="Action type..." aria-label="Filter Action Type" />
+            <input type="number" [(ngModel)]="auditSchoolFilter" placeholder="School ID" aria-label="Filter School ID" />
+            <button type="button" class="el-btn el-btn--secondary" (click)="loadAuditLogs()" [disabled]="auditLoading()">Refresh</button>
+          </div>
+        </div>
+
+        <div class="el-table-wrap">
+          <table class="el-table">
+            <thead><tr><th>Timestamp</th><th>Action</th><th>Entity</th><th>Actor / School</th><th>Details</th></tr></thead>
+            <tbody>
+              @for (log of auditLogs(); track log.id) {
+                <tr>
+                  <td>{{ log.createdAt | date:'short' }}</td>
+                  <td><span class="el-badge el-badge--info">{{ log.actionType }}</span></td>
+                  <td>{{ log.entityType }} #{{ log.entityId ?? '-' }}</td>
+                  <td>User {{ log.actorUserId ?? '-' }} · School {{ log.schoolId ?? '-' }}</td>
+                  <td class="muted">{{ log.details || '-' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="el-empty">No matching E-Learning audit records.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  </div>
+</div>

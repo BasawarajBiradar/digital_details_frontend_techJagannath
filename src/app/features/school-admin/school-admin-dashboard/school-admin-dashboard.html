@@ -46,10 +46,28 @@
         </div>
       </div>
 
-      <!-- Live Portal Status Pill -->
-      <div class="status-pill status-pill--live" aria-label="Status: Live Portal Online">
-        <span class="status-pill__dot"></span>
-        <span class="status-pill__label">Live Portal</span>
+      <!-- Live Portal Status Pill & Bus Tracking Link -->
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <button
+          type="button"
+          class="btn-full-details"
+          (click)="goToDriverManagement()"
+          aria-label="Open Bus Tracking and Driver Management">
+          <mat-icon aria-hidden="true">directions_bus</mat-icon>
+          <span>Drivers &amp; Buses</span>
+        </button>
+        <button
+          type="button"
+          class="btn-full-details"
+          (click)="goToElearningOverview()"
+          aria-label="Open School E-Learning Overview">
+          <mat-icon aria-hidden="true">menu_book</mat-icon>
+          <span>E-Learning</span>
+        </button>
+        <div class="status-pill status-pill--live" aria-label="Status: Live Portal Online">
+          <span class="status-pill__dot"></span>
+          <span class="status-pill__label">Live Portal</span>
+        </div>
       </div>
     </header>
 

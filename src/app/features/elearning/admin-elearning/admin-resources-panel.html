@@ -1,0 +1,496 @@
+<div class="cm-tabs">
+  <button type="button" class="cm-tab" [class.cm-tab--active]="subMode() === 'upload'" (click)="subMode.set('upload')">
+    <mat-icon aria-hidden="true">cloud_upload</mat-icon>
+    <span>Upload Content</span>
+  </button>
+  <button type="button" class="cm-tab" [class.cm-tab--active]="subMode() === 'manage'" (click)="subMode.set('manage'); loadResources()">
+    <mat-icon aria-hidden="true">inventory_2</mat-icon>
+    <span>Manage Content ({{ totalElements() }})</span>
+  </button>
+</div>
+
+@if (feedback(); as msg) {
+  <div class="el-alert" [class.el-alert--error]="msg.type === 'error'" [class.el-alert--success]="msg.type === 'success'" role="status">
+    <div class="el-alert__body">
+      <mat-icon aria-hidden="true">{{ msg.type === 'error' ? 'error_outline' : 'check_circle' }}</mat-icon>
+      <span>{{ msg.text }}</span>
+    </div>
+    <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="feedback.set(null)">Dismiss</button>
+  </div>
+}
+
+<!-- SIMPLIFIED 3-STEP UPLOAD WORKFLOW -->
+@if (subMode() === 'upload') {
+  <section class="el-card">
+    <div class="stepper" role="tablist" aria-label="Upload Steps">
+      <button type="button" class="stepper__item" [class.stepper__item--active]="uploadStep() === 1" (click)="uploadStep.set(1)">
+        <span class="stepper__num">1</span>
+        <div><strong>Select Curriculum</strong><span>Year, Category, Class, Chapter</span></div>
+      </button>
+      <button type="button" class="stepper__item" [class.stepper__item--active]="uploadStep() === 2" [disabled]="!step1Valid()" (click)="uploadStep.set(2)">
+        <span class="stepper__num">2</span>
+        <div><strong>Add Content</strong><span>Content type &amp; file upload</span></div>
+      </button>
+      <button type="button" class="stepper__item" [class.stepper__item--active]="uploadStep() === 3" [disabled]="!currentAdminResource()" (click)="uploadStep.set(3)">
+        <span class="stepper__num">3</span>
+        <div><strong>Review &amp; Publish</strong><span>Validation &amp; publish</span></div>
+      </button>
+    </div>
+
+    <!-- STEP 1: DEPENDENT CURRICULUM DROPDOWNS -->
+    @if (uploadStep() === 1) {
+      <div class="step-pane">
+        <div class="section-head">
+          <div>
+            <h2>Step 1 — Select Curriculum</h2>
+            <p>Choose Academic Year, Category, applicable Board, Class, Subject and Chapter.</p>
+          </div>
+          @if (loadingCurriculum()) {
+            <span class="el-badge el-badge--info">Loading curriculum...</span>
+          }
+        </div>
+
+        @if (step1Error(); as err) {
+          <div class="el-alert el-alert--error mb-12" role="alert">
+            <div class="el-alert__body"><mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ err }}</span></div>
+            <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="loadInitialCurriculumLookups()">Retry</button>
+          </div>
+        }
+
+        <div class="el-form-grid">
+          <div class="el-field">
+            <label for="uYear">Academic Year *</label>
+            <select id="uYear" [ngModel]="selectedYearId()" (ngModelChange)="onYearChange($event)">
+              <option [ngValue]="null">Select Academic Year...</option>
+              @for (y of availableYears(); track y.id) {
+                <option [ngValue]="y.id">{{ y.yearCode }} — {{ y.displayName }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="el-field">
+            <label for="uCategory">Academic Category *</label>
+            <select id="uCategory" [disabled]="!selectedYearId()" [ngModel]="selectedCategoryId()" (ngModelChange)="onCategoryChange($event)">
+              <option [ngValue]="null">{{ selectedYearId() ? 'Select Category...' : 'Select Academic Year first' }}</option>
+              @for (c of availableCategories(); track c.id) {
+                <option [ngValue]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+
+          @if (boardApplicable()) {
+            <div class="el-field">
+              <label for="uBoard">Board *</label>
+              <select id="uBoard" [disabled]="!selectedCategoryId()" [ngModel]="selectedBoardId()" (ngModelChange)="onBoardChange($event)">
+                <option [ngValue]="null">Select Board...</option>
+                @for (b of availableBoards(); track b.id) {
+                  <option [ngValue]="b.id">{{ b.name }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          <div class="el-field">
+            <label for="uClass">Class / Level *</label>
+            <select
+              id="uClass"
+              [disabled]="!selectedCategoryId() || (boardApplicable() && !selectedBoardId())"
+              [ngModel]="selectedClassLevelId()"
+              (ngModelChange)="onClassChange($event)">
+              <option [ngValue]="null">
+                @if (!selectedCategoryId()) {
+                  Select Category first
+                } @else if (boardApplicable() && !selectedBoardId()) {
+                  Select Board first
+                } @else {
+                  Select Class / Level...
+                }
+              </option>
+              @for (cl of availableClasses(); track cl.id) {
+                <option [ngValue]="cl.id">{{ cl.name }}</option>
+              }
+            </select>
+          </div>
+
+          @if (showConditionalProgrammeSelector()) {
+            <div class="el-field">
+              <label for="uProg">Programme *</label>
+              <select id="uProg" [ngModel]="selectedMappingId()" (ngModelChange)="onConditionalProgrammeChange($event)">
+                <option [ngValue]="null">Select Programme...</option>
+                @for (pw of matchingPathways(); track pw.id) {
+                  <option [ngValue]="pw.id">{{ pw.programmeName || pw.pathwayName }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          <div class="el-field">
+            <label for="uSubject">Subject * @if (loadingSubjects()) { <span class="hint">(Loading...)</span> }</label>
+            <select id="uSubject" [disabled]="!selectedMappingId() || loadingSubjects()" [ngModel]="selectedMappingSubjectId()" (ngModelChange)="onSubjectChange($event)">
+              <option [ngValue]="null">{{ selectedMappingId() ? (activeSubjects().length ? 'Select Subject...' : 'No subjects mapped yet') : 'Select Class first' }}</option>
+              @for (s of activeSubjects(); track s.id) {
+                <option [ngValue]="s.id">{{ s.subjectName }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="el-field">
+            <label for="uChapter">Chapter * @if (loadingChapters()) { <span class="hint">(Loading...)</span> }</label>
+            <select id="uChapter" [disabled]="!selectedMappingSubjectId() || loadingChapters()" [ngModel]="selectedChapterId()" (ngModelChange)="onChapterChange($event)">
+              <option [ngValue]="null">{{ selectedMappingSubjectId() ? (activeChapters().length ? 'Select Chapter...' : 'No chapters configured yet') : 'Select Subject first' }}</option>
+              @for (ch of activeChapters(); track ch.id) {
+                <option [ngValue]="ch.id">Ch {{ ch.chapterNumber }}: {{ ch.title }}</option>
+              }
+            </select>
+          </div>
+
+          @if (activeTopics().length > 0) {
+            <div class="el-field">
+              <label for="uTopic">Topic (Optional) @if (loadingTopics()) { <span class="hint">(Loading...)</span> }</label>
+              <select id="uTopic" [ngModel]="selectedTopicId()" (ngModelChange)="selectedTopicId.set($event)">
+                <option [ngValue]="null">General Chapter Resource (No specific topic)</option>
+                @for (tp of activeTopics(); track tp.id) {
+                  <option [ngValue]="tp.id">{{ tp.topicNumber }}. {{ tp.title }}</option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+
+        @if (selectedMapping(); as resolved) {
+          <div class="resolved-pill mt-12">
+            <mat-icon aria-hidden="true">check_circle</mat-icon>
+            <span>Resolved Pathway: <strong>{{ resolved.pathwayName }}</strong> ({{ resolved.pathwayCode }})</span>
+          </div>
+        }
+
+        @if (selectedMappingSubjectId() && !loadingChapters() && activeChapters().length === 0) {
+          <div class="el-alert el-alert--warn mt-12">
+            <div class="el-alert__body">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              <span>No chapters have been created for <strong>{{ selectedSubject()?.subjectName }}</strong> yet. Add chapters under <strong>Curriculum &amp; Masters</strong> first.</span>
+            </div>
+          </div>
+        }
+
+        <div class="step-footer">
+          <button type="button" class="el-btn el-btn--primary" [disabled]="!step1Valid()" (click)="uploadStep.set(2)">
+            <span>Continue to Add Content</span>
+            <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- STEP 2: FIVE SIMPLE CONTENT TYPE CARDS & RELEVANT FIELDS -->
+    @if (uploadStep() === 2) {
+      <div class="step-pane">
+        <div class="section-head">
+          <div>
+            <h2>Step 2 — Add Content</h2>
+            <p>{{ selectedMapping()?.pathwayName }} → {{ selectedSubject()?.subjectName }} → Ch {{ selectedChapter()?.chapterNumber }}: {{ selectedChapter()?.title }}</p>
+          </div>
+          <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="uploadStep.set(1)">← Change Curriculum</button>
+        </div>
+
+        <div class="opt-label">Select Content Type *</div>
+        <div class="option-cards">
+          @for (rule of contentTypeRules; track rule.code) {
+            @let enabled = isOptionEnabled(rule.code);
+            <button
+              type="button"
+              class="opt-card"
+              [class.opt-card--active]="selectedContentRule()?.code === rule.code"
+              [class.opt-card--disabled]="!enabled"
+              [disabled]="!enabled"
+              (click)="selectContentTypeCard(rule)">
+              <mat-icon aria-hidden="true">{{ rule.icon }}</mat-icon>
+              <div>
+                <strong>{{ rule.label }}</strong>
+                <span>{{ enabled ? rule.subtitle : 'Not enabled on subject' }}</span>
+              </div>
+            </button>
+          }
+        </div>
+
+        @if (selectedContentRule(); as rule) {
+          <div class="el-alert el-alert--info mt-12">
+            <div class="el-alert__body">
+              <mat-icon aria-hidden="true">verified_user</mat-icon>
+              <span>{{ rule.formatHelp }}</span>
+            </div>
+          </div>
+
+          <div class="el-form-grid mt-12">
+            <div class="el-field">
+              <label for="cTitle">{{ rule.code === 'ANIMATION' ? 'Lesson Title *' : 'Title *' }}</label>
+              <input id="cTitle" [ngModel]="title()" (ngModelChange)="title.set($event)" placeholder="Enter clear title for students" />
+            </div>
+
+            <div class="el-field">
+              <label for="cDesc">Description</label>
+              <input id="cDesc" [ngModel]="description()" (ngModelChange)="description.set($event)" placeholder="Brief lesson or worksheet summary" />
+            </div>
+
+            @if (rule.profiles.length > 1) {
+              <div class="el-field">
+                <label for="cProfile">Optimization Profile</label>
+                <select id="cProfile" [ngModel]="requestedProfile()" (ngModelChange)="requestedProfile.set($event)">
+                  @for (prof of rule.profiles; track prof.value) {
+                    <option [value]="prof.value">{{ prof.label }}</option>
+                  }
+                </select>
+              </div>
+            }
+
+            <div class="el-field">
+              <label for="cFile">
+                @if (rule.code === 'ANIMATION') { Video File * }
+                @else if (rule.code === 'PPT') { PPT / PPTX File * }
+                @else { PDF / Document File * }
+              </label>
+              <input id="cFile" type="file" [accept]="rule.accept" (change)="onFileSelected($event)" />
+            </div>
+          </div>
+
+          @if (selectedFile(); as picked) {
+            <div class="file-meta mt-12">
+              <span>Selected: <strong>{{ picked.name }}</strong> ({{ formatBytes(picked.size) }})</span>
+              @if (rule.code === 'ANIMATION' && detectedDurationLabel(); as dur) {
+                <span class="el-badge el-badge--info">Auto-detected duration: {{ dur }}</span>
+              }
+            </div>
+          }
+
+          @if (rule.code === 'ANIMATION') {
+            <div class="mt-12">
+              <label class="check-pill">
+                <input type="checkbox" [ngModel]="denseEducationalContent()" (ngModelChange)="denseEducationalContent.set($event)" />
+                <span>Contains small equations or board writing (checks 720p readability recommendation)</span>
+              </label>
+            </div>
+          }
+
+          @if (uploadPhase() === 'WARNING_CONFIRM' && initInfo(); as info) {
+            <div class="el-alert el-alert--warn mt-12" role="alert">
+              <div class="el-alert__body">
+                <mat-icon aria-hidden="true">visibility</mat-icon>
+                <div>
+                  <strong>STEM Readability Notice ({{ info.selectedProfile }}):</strong>
+                  <span>{{ info.warningMessage || 'Dense STEM content may lose clarity at 480p. Consider upgrading to 720p.' }}</span>
+                </div>
+              </div>
+              <div class="cell-actions">
+                <button type="button" class="el-btn el-btn--sm el-btn--primary" (click)="upgradeTo720pAndReinit()">Upgrade to 720p</button>
+                <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="confirmWarningAndUpload()">Proceed at 480p</button>
+              </div>
+            </div>
+          }
+
+          @if (uploadPhase() === 'UPLOADING') {
+            <div class="progress-box mt-12">
+              <div class="progress-row">
+                <span>Uploading securely to private S3... {{ uploadPercent() }}%</span>
+                <button type="button" class="el-btn el-btn--sm el-btn--danger" (click)="cancelUpload()">Cancel</button>
+              </div>
+              <div class="progress-track"><div class="progress-fill" [style.width.%]="uploadPercent()"></div></div>
+            </div>
+          }
+
+          @if (pipelineError(); as err) {
+            <div class="el-alert el-alert--error mt-12" role="alert">
+              <div class="el-alert__body"><mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ err }}</span></div>
+              @if (failedStage()) {
+                <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="retryFailedStage()">
+                  {{ failedStage() === 'COMPLETE' ? 'Retry Verification' : 'Retry Upload' }}
+                </button>
+              }
+            </div>
+          }
+
+          <div class="step-footer">
+            <button type="button" class="el-btn el-btn--secondary" (click)="uploadStep.set(1)">Back</button>
+            <button
+              type="button"
+              class="el-btn el-btn--primary"
+              [disabled]="!selectedFile() || !title().trim() || uploadPhase() === 'INITIATING' || uploadPhase() === 'UPLOADING'"
+              (click)="startUploadFlow()">
+              <mat-icon aria-hidden="true">cloud_upload</mat-icon>
+              <span>{{ targetResourceId() ? 'Upload New File Version' : 'Upload & Process' }}</span>
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- STEP 3: REVIEW & PUBLISH -->
+    @if (uploadStep() === 3) {
+      <div class="step-pane">
+        <div class="section-head">
+          <div>
+            <h2>Step 3 — Review &amp; Publish</h2>
+            <p>Confirm processing and malware validation passed before publishing to students.</p>
+          </div>
+          <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="uploadStep.set(2)">← Back to Upload</button>
+        </div>
+
+        @if (activeJobStatus(); as job) {
+          <div class="el-alert el-alert--info">
+            <div class="el-alert__body">
+              <mat-icon aria-hidden="true">settings</mat-icon>
+              <div>
+                <strong>Processing Status:</strong> {{ job.fileProcessingStatus || job.status }} (Attempt #{{ job.attemptCount ?? 1 }})
+                @if (job.optimizedBytes) {
+                  <span> · Size: {{ formatBytes(job.originalBytes) }} -> {{ formatBytes(job.optimizedBytes) }}</span>
+                }
+                @if (job.isValidated) { <span> · Malware Clean &amp; Validated</span> }
+              </div>
+            </div>
+            @if ((job.fileProcessingStatus || job.status || '').startsWith('FAILED')) {
+              <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="retryFile(job.resourceFileId)">Retry Processing</button>
+            }
+          </div>
+        }
+
+        @if (currentAdminResource(); as res) {
+          <div class="review-summary mt-12">
+            <div><strong>Curriculum:</strong> {{ mappingLabel(res.mappingId) }}</div>
+            <div><strong>Content Type:</strong> {{ res.learningOptionName }}</div>
+            <div><strong>Title:</strong> {{ res.title }}</div>
+            <div><strong>File:</strong> {{ res.files[0]?.originalFilename || '-' }}</div>
+            <div><strong>Status:</strong> <span class="el-badge" [class.el-badge--success]="res.status === 'PUBLISHED'" [class.el-badge--warn]="res.status !== 'PUBLISHED'">{{ res.status }}</span></div>
+          </div>
+
+          <div class="step-footer">
+            @if (res.files.length > 0 && res.files[0].isValidated) {
+              <button type="button" class="el-btn el-btn--ghost" (click)="previewFile(res, res.files[0])">Preview Validated File</button>
+            }
+            <div class="cell-actions">
+              <button type="button" class="el-btn el-btn--secondary" (click)="togglePublish(res, false)">Save as Draft</button>
+              <button type="button" class="el-btn el-btn--primary" [disabled]="res.files.length === 0 || !res.files[0].isValidated || res.files[0].processingStatus !== 'COMPLETED'" (click)="togglePublish(res, true)">Publish</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}
+
+<!-- MANAGE CONTENT TABLE -->
+@if (subMode() === 'manage') {
+  <section class="el-card">
+    <div class="section-head">
+      <div><h2>Manage Content &amp; Content Index</h2><p>Search, filter, preview, retry failed jobs, upload new versions, or publish validated resources.</p></div>
+      <button type="button" class="el-btn el-btn--secondary el-btn--sm" (click)="loadResources()">Refresh</button>
+    </div>
+
+    <div class="el-form-grid">
+      <div class="el-field">
+        <label>Search Title / Topic</label>
+        <input type="search" [ngModel]="manageSearch()" (ngModelChange)="manageSearch.set($event)" placeholder="Search loaded page..." />
+      </div>
+      <div class="el-field">
+        <label>Filter Pathway</label>
+        <select [ngModel]="manageMappingFilter()" (ngModelChange)="manageMappingFilter.set($event); pageIndex.set(0); loadResources()">
+          <option [ngValue]="null">All Pathways</option>
+          @for (m of mappings(); track m.id) { <option [ngValue]="m.id">{{ m.pathwayName }}</option> }
+        </select>
+      </div>
+      <div class="el-field">
+        <label>Filter Status</label>
+        <select [ngModel]="manageStatusFilter()" (ngModelChange)="manageStatusFilter.set($event); pageIndex.set(0); loadResources()">
+          <option value="">All Statuses</option>
+          <option value="DRAFT">DRAFT</option>
+          <option value="PUBLISHED">PUBLISHED</option>
+          <option value="UNPUBLISHED">UNPUBLISHED</option>
+        </select>
+      </div>
+      <div class="el-field">
+        <label>Sort</label>
+        <select [ngModel]="manageSortBy()" (ngModelChange)="manageSortBy.set($event)">
+          <option value="id_desc">Newest First</option>
+          <option value="title_asc">Title (A–Z)</option>
+          <option value="updated_desc">Last Updated</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="el-table-wrap mt-12">
+      <table class="el-table">
+        <thead>
+          <tr><th>#</th><th>Pathway / Chapter</th><th>Option</th><th>Title</th><th>File &amp; Size</th><th>Processing</th><th>Status</th><th>Updated</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (r of displayedResources(); track r.id; let idx = $index) {
+            <tr>
+              <td>{{ pageIndex() * pageSize() + idx + 1 }}</td>
+              <td><div>{{ mappingLabel(r.mappingId) }}</div><div class="muted">{{ r.topicTitle || ('Chapter #' + r.chapterId) }}</div></td>
+              <td><span class="el-badge el-badge--info">{{ r.learningOptionName }}</span></td>
+              <td><strong>{{ r.title }}</strong></td>
+              <td>
+                @if (r.files.length > 0) {
+                  @let f = r.files[0];
+                  <div><strong>{{ f.originalFilename }}</strong></div>
+                  <div class="muted">
+                    {{ f.mimeType }} · {{ formatBytes(f.originalBytes) }}{{ f.optimizedBytes ? ' -> ' + formatBytes(f.optimizedBytes) : ' (processing)' }}
+                  </div>
+                } @else { <span class="muted">No file</span> }
+              </td>
+              <td>
+                @if (r.files.length > 0) {
+                  @let f = r.files[0];
+                  <span class="el-badge" [class.el-badge--success]="f.isValidated && f.processingStatus === 'COMPLETED'" [class.el-badge--danger]="f.processingStatus.startsWith('FAILED')" [class.el-badge--warn]="!f.isValidated && !f.processingStatus.startsWith('FAILED')">
+                    v{{ f.versionNumber }} · {{ f.processingStatus }}@if (f.isValidated) { · Validated }
+                  </span>
+                }
+              </td>
+              <td><span class="el-badge" [class.el-badge--success]="r.status === 'PUBLISHED'" [class.el-badge--warn]="r.status !== 'PUBLISHED'">{{ r.status }}</span></td>
+              <td class="muted">{{ r.updatedAt | date:'short' }}</td>
+              <td class="cell-actions">
+                @if (r.files.length > 0 && r.files[0].isValidated && r.files[0].processingStatus === 'COMPLETED') {
+                  <button type="button" class="el-btn el-btn--sm el-btn--ghost" (click)="previewFile(r, r.files[0])">Preview</button>
+                }
+                @if (r.files.length > 0 && r.files[0].processingStatus.startsWith('FAILED')) {
+                  <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="retryFile(r.files[0].id)">Retry</button>
+                }
+                <button type="button" class="el-btn el-btn--sm el-btn--primary" [disabled]="r.status !== 'PUBLISHED' && (r.files.length === 0 || !r.files[0].isValidated || r.files[0].processingStatus !== 'COMPLETED')" (click)="togglePublish(r)">
+                  {{ r.status === 'PUBLISHED' ? 'Unpublish' : 'Publish' }}
+                </button>
+                <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="prepareNewVersion(r)">New Version</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9" class="el-empty">No learning resources match the selected filters.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pager mt-12">
+      <span class="muted">Page {{ pageIndex() + 1 }} of {{ totalPages() }} ({{ totalElements() }} total)</span>
+      <div class="cell-actions">
+        <button type="button" class="el-btn el-btn--sm el-btn--secondary" [disabled]="pageIndex() === 0" (click)="changePage(-1)">Previous</button>
+        <button type="button" class="el-btn el-btn--sm el-btn--secondary" [disabled]="pageIndex() + 1 >= totalPages()" (click)="changePage(1)">Next</button>
+      </div>
+    </div>
+  </section>
+}
+
+<!-- VALIDATED PREVIEW MODAL -->
+@if (previewModal(); as modal) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Validated Resource Preview">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Preview: {{ modal.resource.title }} ({{ modal.media.assetKind }})</h3>
+        <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="previewModal.set(null)">Close</button>
+      </div>
+      @if (modal.media.mimeType.startsWith('video/')) {
+        <video class="preview-media" [src]="modal.media.deliveryUrl" controls controlsList="nodownload"></video>
+      } @else if (modal.media.mimeType.startsWith('image/')) {
+        <img class="preview-media" [src]="modal.media.deliveryUrl" [alt]="modal.resource.title" />
+      } @else if (modal.safeUrl) {
+        <iframe class="preview-frame" [src]="modal.safeUrl" title="Document Preview"></iframe>
+      }
+    </div>
+  </div>
+}

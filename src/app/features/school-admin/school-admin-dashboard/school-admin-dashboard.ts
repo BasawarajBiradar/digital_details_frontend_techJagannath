@@ -105,6 +105,14 @@ export class SchoolAdminDashboard implements OnInit {
     });
   }
 
+  goToDriverManagement(): void {
+    this.router.navigate(['/school-admin/drivers']);
+  }
+
+  goToElearningOverview(): void {
+    this.router.navigate(['/school-admin/elearning']);
+  }
+
   private fetchTableData(): void {
     this.isLoading.set(true);
     this.hasError.set(false);

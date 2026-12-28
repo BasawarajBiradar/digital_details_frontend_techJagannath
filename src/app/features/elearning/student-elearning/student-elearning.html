@@ -1,0 +1,446 @@
+<div class="el-page">
+  <div class="el-container">
+    <!-- TOP LEARNING STUDIO BAR -->
+    <header class="el-card sl-topbar">
+      <div class="sl-topbar__brand">
+        <div class="el-hero__icon"><mat-icon aria-hidden="true">menu_book</mat-icon></div>
+        <div>
+          <span class="el-hero__kicker">TAPAXE Smart Learning</span>
+          <h1>My Learning Studio</h1>
+          @if (profile(); as prof) {
+            <p class="sl-meta">
+              {{ prof.schoolName }} · {{ prof.resolvedClassName || prof.rawClassLevel || 'Class Unresolved' }}
+              @if (prof.boardCode) { <span> · {{ prof.boardCode }}</span> }
+              @if (prof.academicYearCode) { <span> · {{ prof.academicYearCode }}</span> }
+            </p>
+          } @else {
+            <p class="sl-meta">Class-aligned animations, notes, solutions, worksheets and presentations.</p>
+          }
+        </div>
+      </div>
+
+      <div class="sl-topbar__controls">
+        <label class="sl-search" aria-label="Search curriculum">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            type="search"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event); viewMode.set('browser')"
+            placeholder="Search subject, chapter, topic..." />
+        </label>
+
+        <nav class="sl-nav-pills" aria-label="Learning workspace navigation">
+          <button
+            type="button"
+            class="sl-pill"
+            [class.sl-pill--active]="viewMode() === 'home'"
+            (click)="viewMode.set('home')">
+            <mat-icon aria-hidden="true">grid_view</mat-icon>
+            <span>Categories</span>
+          </button>
+          <button
+            type="button"
+            class="sl-pill"
+            [class.sl-pill--active]="viewMode() === 'browser'"
+            [disabled]="(profile()?.eligiblePathways?.length ?? 0) === 0"
+            (click)="viewMode.set('browser')">
+            <mat-icon aria-hidden="true">auto_stories</mat-icon>
+            <span>My Learning</span>
+          </button>
+          <a class="sl-pill" routerLink="/student/notice">
+            <mat-icon aria-hidden="true">campaign</mat-icon>
+            <span>Notices</span>
+          </a>
+          <a class="sl-pill" routerLink="/student-dashboard">
+            <mat-icon aria-hidden="true">home</mat-icon>
+            <span>Home</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    @if (errorBanner(); as err) {
+      <div class="el-alert el-alert--error" role="alert">
+        <div class="el-alert__body">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <div>
+            <strong>Curriculum Access Unavailable</strong>
+            <div>{{ err.message }}</div>
+          </div>
+        </div>
+        <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="loadProfile()">Retry</button>
+      </div>
+    }
+
+    @if (loadingProfile()) {
+      <section class="el-card el-empty">
+        <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+        <p>Resolving your school, board and enrolled class curriculum...</p>
+      </section>
+    } @else if (profile(); as prof) {
+      @if (prof.eligiblePathways.length === 0) {
+        <section class="el-card el-empty">
+          <mat-icon aria-hidden="true">school</mat-icon>
+          <h2>No E-Learning Curriculum Configured Yet</h2>
+          <p>Your school&apos;s E-Learning curriculum or class mapping needs configuration by Jagannath Tech Solutions support.</p>
+        </section>
+      } @else if (viewMode() === 'home') {
+        <!-- LEARNING HOMEPAGE: ALL 8 CATEGORIES WITH ENROLLMENT LOCKING -->
+        <section class="el-card">
+          <div class="sl-section-head">
+            <div>
+              <h2>Learning Categories &amp; Programmes</h2>
+              <p>Categories matching your verified class enrollment are unlocked below. Non-enrolled programmes remain locked.</p>
+            </div>
+            @if (selectedPathway(); as activePw) {
+              <button type="button" class="el-btn el-btn--primary" (click)="viewMode.set('browser')">
+                <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                <span>Resume {{ activePw.pathwayName }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="cat-grid">
+            @for (cat of categoryCards(); track cat.code) {
+              <article class="cat-card" [class.cat-card--locked]="!cat.enrolled" [class.cat-card--enrolled]="cat.enrolled">
+                <div class="cat-card__top">
+                  <div class="cat-card__icon" [style.color]="cat.enrolled ? cat.accent : '#64748b'">
+                    <mat-icon aria-hidden="true">{{ cat.icon }}</mat-icon>
+                  </div>
+                  @if (cat.enrolled) {
+                    <span class="el-badge el-badge--success">Enrolled</span>
+                  } @else {
+                    <span class="el-badge el-badge--muted"><mat-icon aria-hidden="true" class="lock-xs">lock</mat-icon> Locked</span>
+                  }
+                </div>
+                <h3>{{ cat.title }}</h3>
+                <p class="cat-card__tracks">{{ cat.tracks.join(' · ') }}</p>
+
+                @if (cat.enrolled) {
+                  <div class="cat-card__actions">
+                    @for (pw of cat.pathways; track pw.mappingId) {
+                      <button type="button" class="el-btn el-btn--primary el-btn--sm" (click)="openEnrolledPathway(pw)">
+                        <span>Explore {{ pw.pathwayName }}</span>
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <div class="cat-card__locked-note">Outside your assigned class enrollment</div>
+                }
+              </article>
+            }
+          </div>
+        </section>
+      } @else {
+        <!-- CURRICULUM BROWSER WORKSPACE -->
+        <div class="hierarchy-bar el-card">
+          <button type="button" class="el-btn el-btn--sm el-btn--ghost mobile-nav-toggle" (click)="mobileSidebarOpen.set(!mobileSidebarOpen())">
+            <mat-icon aria-hidden="true">menu_open</mat-icon>
+            <span>Curriculum Menu</span>
+          </button>
+
+          <div class="breadcrumbs" aria-label="Curriculum hierarchy">
+            <span>{{ selectedPathway()?.categoryName || 'Category' }}</span>
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            <span>{{ prof.boardName || prof.boardCode || 'Standard' }}</span>
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+            <span>{{ prof.resolvedClassName || prof.rawClassLevel }}</span>
+            @if (selectedSubject(); as subj) {
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              <strong>{{ subj.subjectName }}</strong>
+            }
+            @if (selectedChapter(); as ch) {
+              <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              <strong>Ch {{ ch.chapterNumber }}: {{ ch.title }}</strong>
+            }
+          </div>
+
+          @if (prof.eligiblePathways.length > 1) {
+            <div class="pathway-switch">
+              @for (pw of prof.eligiblePathways; track pw.mappingId) {
+                <button
+                  type="button"
+                  class="el-btn el-btn--sm"
+                  [class.el-btn--primary]="selectedPathway()?.mappingId === pw.mappingId"
+                  [class.el-btn--secondary]="selectedPathway()?.mappingId !== pw.mappingId"
+                  (click)="selectPathway(pw, true)">
+                  {{ pw.pathwayName }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="browser-grid">
+          <!-- LEFT SIDEBAR: SUBJECTS & CHAPTERS -->
+          <aside class="el-card nav-sidebar" [class.nav-sidebar--open]="mobileSidebarOpen()">
+            <div class="nav-sidebar__head">
+              <h2>Curriculum Tree</h2>
+              <button type="button" class="el-btn el-btn--sm el-btn--secondary mobile-only" (click)="mobileSidebarOpen.set(false)">Done</button>
+            </div>
+
+            <div class="nav-section-label">Subjects ({{ filteredSubjects().length }})</div>
+            <div class="sidebar-list">
+              @for (subj of filteredSubjects(); track subj.mappingSubjectId) {
+                <button
+                  type="button"
+                  class="sidebar-item"
+                  [class.sidebar-item--active]="selectedSubject()?.mappingSubjectId === subj.mappingSubjectId"
+                  (click)="selectSubject(subj)">
+                  <strong>{{ subj.subjectName }}</strong>
+                  <span>{{ subj.enabledOptions.length }} options</span>
+                </button>
+              } @empty {
+                <p class="muted">No matching subjects available.</p>
+              }
+            </div>
+
+            <div class="nav-section-label mt-14">Chapters ({{ filteredChapters().length }})</div>
+            <div class="sidebar-list">
+              @for (ch of filteredChapters(); track ch.id) {
+                <button
+                  type="button"
+                  class="sidebar-item"
+                  [class.sidebar-item--active]="selectedChapter()?.id === ch.id"
+                  (click)="selectChapter(ch)">
+                  <span class="chapter-num">Chapter {{ ch.chapterNumber }}</span>
+                  <strong>{{ ch.title }}</strong>
+                </button>
+              } @empty {
+                <p class="muted">No published chapters yet.</p>
+              }
+            </div>
+          </aside>
+
+          <!-- CENTER: SUBJECT TABS, TOPICS & RESOURCE CARDS / PLAYER -->
+          <main class="center-stage">
+            <!-- SUBJECT CARDS BAR -->
+            <div class="subject-strip" role="tablist" aria-label="Enrolled Subjects">
+              @for (subj of filteredSubjects(); track subj.mappingSubjectId) {
+                <button
+                  type="button"
+                  class="subject-tab"
+                  [class.subject-tab--active]="selectedSubject()?.mappingSubjectId === subj.mappingSubjectId"
+                  (click)="selectSubject(subj)">
+                  <mat-icon aria-hidden="true">menu_book</mat-icon>
+                  <div>
+                    <strong>{{ subj.subjectName }}</strong>
+                    <span>{{ subj.enabledOptions.length }} learning modes</span>
+                  </div>
+                </button>
+              }
+            </div>
+
+            @if (selectedChapter(); as ch) {
+              <section class="el-card">
+                <div class="chapter-header">
+                  <div>
+                    <span class="el-badge el-badge--info">Chapter {{ ch.chapterNumber }}</span>
+                    <h2>{{ ch.title }}</h2>
+                    @if (ch.description) { <p class="muted">{{ ch.description }}</p> }
+                  </div>
+                </div>
+
+                @if (topics().length > 0) {
+                  <div class="topic-bar">
+                    <span class="filter-label">Topic:</span>
+                    <button type="button" class="topic-chip" [class.topic-chip--active]="selectedTopicId() === null" (click)="filterByTopic(null)">All Topics</button>
+                    @for (tp of topics(); track tp.id) {
+                      <button type="button" class="topic-chip" [class.topic-chip--active]="selectedTopicId() === tp.id" (click)="filterByTopic(tp.id)">
+                        {{ tp.topicNumber }}. {{ tp.title }}
+                      </button>
+                    }
+                  </div>
+                }
+
+                @if (loadingContent()) {
+                  <div class="el-empty"><mat-icon aria-hidden="true">hourglass_top</mat-icon><p>Loading lessons and resources...</p></div>
+                } @else {
+                  <div class="resource-grid">
+                    @for (res of filteredResources(); track res.id) {
+                      <article class="resource-card" [class.resource-card--active]="activeResource()?.id === res.id">
+                        <div class="resource-card__head">
+                          <div class="resource-card__thumb">
+                            <mat-icon aria-hidden="true">{{ optionIcon(res.learningOptionCode) }}</mat-icon>
+                          </div>
+                          <div class="resource-card__badges">
+                            <span class="el-badge el-badge--info">{{ res.learningOptionName }}</span>
+                            <span class="el-badge el-badge--success">Published</span>
+                          </div>
+                        </div>
+
+                        <h3>{{ res.title }}</h3>
+                        <p class="muted">{{ res.topicTitle || ('Chapter ' + ch.chapterNumber) }}</p>
+                        @if (res.description) {
+                          <p class="resource-card__desc">{{ res.description }}</p>
+                        }
+                        <div class="resource-card__meta">
+                          @if (formatBytes(res.optimizedBytes); as sizeLabel) {
+                            <span>Size: {{ sizeLabel }}</span>
+                          }
+                          @if (res.requiresVideoSession) {
+                            <span>25m session policy</span>
+                          }
+                        </div>
+                        @if (res.readabilityWarning) {
+                          <p class="readability-note">Standard 480p compressed profile</p>
+                        }
+                        <button type="button" class="el-btn el-btn--primary el-btn--sm" (click)="openResource(res)">
+                          <mat-icon aria-hidden="true">{{ res.requiresVideoSession ? 'play_circle' : 'visibility' }}</mat-icon>
+                          <span>{{ res.requiresVideoSession ? 'Play Animation' : 'View Material' }}</span>
+                        </button>
+                      </article>
+                    } @empty {
+                      <div class="el-empty">
+                        <mat-icon aria-hidden="true">folder_open</mat-icon>
+                        <p>No published resources match this chapter or learning option yet.</p>
+                      </div>
+                    }
+                  </div>
+                }
+              </section>
+            } @else {
+              <section class="el-card el-empty">
+                <mat-icon aria-hidden="true">library_books</mat-icon>
+                <h3>No Published Chapters Yet</h3>
+                <p>No chapters have been published for {{ selectedSubject()?.subjectName || 'this subject' }} yet. Check back once your teachers or central curriculum team publish content.</p>
+              </section>
+            }
+
+            <!-- INLINE SECURE RESOURCE / ANIMATION VIEWER -->
+            @if (activeResource(); as currentRes) {
+              <section class="el-card viewer-card" aria-label="Resource Viewer">
+                <div class="viewer-head">
+                  <div>
+                    <span class="el-badge el-badge--info">{{ currentRes.learningOptionName }}</span>
+                    <h2>{{ currentRes.title }}</h2>
+                  </div>
+                  <div class="viewer-actions">
+                    @if (currentRes.requiresVideoSession && animationSession.hasToken()) {
+                      <span
+                        class="el-badge"
+                        [class.el-badge--warn]="animationSession.isWarningVisible()"
+                        [class.el-badge--danger]="animationSession.isExpired()"
+                        [class.el-badge--info]="!animationSession.isWarningVisible() && !animationSession.isExpired()">
+                        Session: {{ formattedRemaining() }}
+                      </span>
+                    }
+                    <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="clearActiveMedia()">Close</button>
+                  </div>
+                </div>
+
+                @if (currentRes.requiresVideoSession && animationSession.isWarningVisible()) {
+                  <div class="el-alert el-alert--warn" role="alert">
+                    <div class="el-alert__body">
+                      <mat-icon aria-hidden="true">timer</mat-icon>
+                      <div>
+                        <strong>Inactivity Warning:</strong>
+                        <span>Your animation viewing session expires in {{ formattedRemaining() }}. Click Continue Session to keep watching.</span>
+                      </div>
+                    </div>
+                    <button type="button" class="el-btn el-btn--sm el-btn--primary" (click)="continueAnimationSession()">Continue Session</button>
+                  </div>
+                }
+
+                @if (currentRes.requiresVideoSession && animationSession.isExpired()) {
+                  <div class="reauth-box" role="dialog" aria-modal="true" aria-label="Animation Session Expired">
+                    <mat-icon aria-hidden="true">lock_clock</mat-icon>
+                    <h3>Animation Viewing Session Expired</h3>
+                    <p>Animation playback paused after 25 minutes of inactivity. Enter your TAPAXE password to resume without interrupting your portal login.</p>
+                    <form class="reauth-form" (ngSubmit)="submitAnimationReauth()">
+                      <input type="password" name="reauthPwd" [(ngModel)]="reauthPassword" placeholder="Enter your TAPAXE password" required />
+                      <button type="submit" class="el-btn el-btn--primary" [disabled]="animationSession.busy()">Verify &amp; Resume</button>
+                    </form>
+                    @if (reauthError(); as rErr) {
+                      <p class="reauth-err">{{ rErr }}</p>
+                    }
+                  </div>
+                } @else if (loadingMedia()) {
+                  <div class="el-empty"><mat-icon aria-hidden="true">hourglass_top</mat-icon><p>Preparing authorized media stream...</p></div>
+                } @else if (mediaError(); as mErr) {
+                  <div class="el-alert el-alert--error">
+                    <div class="el-alert__body"><mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ mErr }}</span></div>
+                  </div>
+                } @else if (activeMedia(); as media) {
+                  @if (currentRes.requiresVideoSession) {
+                    <video
+                      #animationVideo
+                      class="media-video"
+                      [src]="media.deliveryUrl"
+                      (timeupdate)="onPassiveTimeUpdate($event)"
+                      controlsList="nodownload"
+                      playsinline></video>
+                    <div class="anim-controls">
+                      <button type="button" class="el-btn el-btn--sm el-btn--primary" (click)="togglePlayPause()">
+                        <mat-icon aria-hidden="true">{{ isVideoPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
+                        <span>{{ isVideoPlaying() ? 'Pause' : 'Play' }}</span>
+                      </button>
+                      <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="seekBy(-10)">-10s</button>
+                      <button type="button" class="el-btn el-btn--sm el-btn--secondary" (click)="seekBy(10)">+10s</button>
+                      <input
+                        type="range"
+                        class="scrub-slider"
+                        min="0"
+                        [max]="videoDuration() || 100"
+                        [ngModel]="videoCurrentTime()"
+                        (change)="onScrubChange($any($event.target).value)"
+                        aria-label="Seek animation playback" />
+                      <span class="muted">{{ formatSeconds(videoCurrentTime()) }} / {{ formatSeconds(videoDuration()) }}</span>
+                    </div>
+                  } @else if (media.mimeType.startsWith('video/')) {
+                    <video class="media-video" [src]="media.deliveryUrl" controls controlsList="nodownload" playsinline></video>
+                  } @else if (media.mimeType.startsWith('image/')) {
+                    <img class="media-image" [src]="media.deliveryUrl" [alt]="currentRes.title" />
+                  } @else if (safeMediaUrl()) {
+                    <div class="doc-toolbar">
+                      <a class="el-btn el-btn--sm el-btn--ghost" [href]="media.deliveryUrl" target="_blank" rel="noopener">Open in New Tab</a>
+                    </div>
+                    <iframe class="media-frame" [src]="safeMediaUrl()" [title]="currentRes.title"></iframe>
+                  }
+                }
+              </section>
+            }
+          </main>
+
+          <!-- RIGHT PANEL: FIVE LEARNING OPTIONS -->
+          <aside class="el-card options-panel" aria-label="Learning Options">
+            <h2>Learning Options</h2>
+            <p class="muted">Select a format enabled for your subject.</p>
+
+            <div class="options-stack">
+              <button
+                type="button"
+                class="option-card"
+                [class.option-card--active]="selectedOptionCode() === null"
+                (click)="filterByOption(null)">
+                <mat-icon aria-hidden="true">apps</mat-icon>
+                <div>
+                  <strong>All Formats</strong>
+                  <span>Show all published material</span>
+                </div>
+              </button>
+
+              @for (opt of fiveOptions; track opt.code) {
+                @let enabled = enabledOptionCodes().has(opt.code);
+                <button
+                  type="button"
+                  class="option-card"
+                  [class.option-card--active]="selectedOptionCode() === opt.code"
+                  [class.option-card--disabled]="!enabled"
+                  [disabled]="!enabled"
+                  (click)="filterByOption(opt.code)">
+                  <mat-icon aria-hidden="true">{{ opt.icon }}</mat-icon>
+                  <div>
+                    <strong>{{ opt.label }}</strong>
+                    <span>{{ enabled ? opt.subtitle : 'Not enabled for this subject' }}</span>
+                  </div>
+                </button>
+              }
+            </div>
+          </aside>
+        </div>
+      }
+    }
+  </div>
+  <app-dashboard-footer role="student" />
+</div>

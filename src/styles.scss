@@ -186,6 +186,33 @@ body {
 }
 
 // ─── Toast Overrides ─────────────────────────────────────────────────────────
+.cdk-overlay-container .mat-mdc-snack-bar-container.toast {
+  margin: calc(env(safe-area-inset-top, 0px) + 58px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  max-width: min(440px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+
+  .mdc-snackbar__surface {
+    min-width: 0 !important;
+    min-height: 42px !important;
+    padding: 4px 6px 4px 14px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgba(11, 31, 58, 0.22) !important;
+  }
+
+  .mdc-snackbar__label {
+    padding: 6px 0 !important;
+    font-size: 0.8125rem !important;
+    line-height: 1.35 !important;
+    font-weight: 500 !important;
+  }
+
+  .mat-mdc-snack-bar-action {
+    min-width: 32px !important;
+    height: 32px !important;
+    color: #fff !important;
+    margin-left: 6px !important;
+  }
+}
+
 .toast--success,
 .toast--success .mdc-snackbar__surface {
   background-color: #18794E !important;

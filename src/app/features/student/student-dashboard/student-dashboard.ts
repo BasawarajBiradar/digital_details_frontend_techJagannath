@@ -146,6 +146,18 @@ export class StudentDashboard implements OnDestroy {
         value: updates.percentage === null ? '-' : `${updates.percentage}%`,
         icon: 'percent',
       },
+      {
+        label: 'School Bus',
+        value: 'Live Map',
+        icon: 'directions_bus',
+        link: '/student/bus-tracking',
+      },
+      {
+        label: 'E-Learning',
+        value: 'Lessons & Videos',
+        icon: 'menu_book',
+        link: '/student/elearning',
+      },
     ];
   });
 
