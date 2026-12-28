@@ -1,7 +1,7 @@
 <header class="header">
   <div class="header__inner">
     <div class="header__leading">
-      @if (showBackButton()) {
+      @if (shouldShowBackButton()) {
         <button
           type="button"
           class="header__back"
@@ -11,7 +11,7 @@
         </button>
       }
 
-      <a class="header__logo" routerLink="/" aria-label="TapAxe Home">
+      <a class="header__logo" [routerLink]="homeRoute()" aria-label="TapAxe Home">
         <div class="header__logo-badge">
           <img class="header__logo-icon" src="jt-shield-logo.png" width="30" height="30" alt="JT Solutions" />
         </div>
@@ -33,6 +33,18 @@
         <span class="header__status-dot" aria-hidden="true"></span>
         <span class="header__status-text">Online</span>
       </div>
+
+      @if (showSignOut()) {
+        <button
+          type="button"
+          class="header__signout-btn"
+          (click)="signOut()"
+          [disabled]="signingOut()"
+          aria-label="Sign Out">
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          <span class="header__signout-text">{{ signingOut() ? 'Signing out...' : 'Sign Out' }}</span>
+        </button>
+      }
     </div>
   </div>
 </header>
