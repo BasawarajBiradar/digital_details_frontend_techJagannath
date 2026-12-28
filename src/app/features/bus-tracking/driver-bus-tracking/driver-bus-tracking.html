@@ -1,0 +1,144 @@
+<div class="driver-portal">
+  <div class="driver-portal__container">
+    <!-- Driver Header -->
+    <header class="surface-card driver-header">
+      <div class="driver-header__left">
+        <div class="driver-header__avatar">
+          <mat-icon aria-hidden="true">directions_bus</mat-icon>
+        </div>
+        <div>
+          <span class="driver-header__kicker">TAPAXE Driver Console</span>
+          <h1 class="driver-header__title">{{ selectedBus()?.schoolName || 'Authorized Bus Portal' }}</h1>
+          <p class="driver-header__identity">
+            Signed in as <strong>{{ driverIdentifier() }}</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="driver-header__actions">
+        <button type="button" class="btn-outline" (click)="loadAuthorizedBuses()" [disabled]="loading()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    @if (loading()) {
+      <section class="surface-card state-panel">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Loading your authorized bus...</p>
+      </section>
+    } @else if (loadError()) {
+      <section class="surface-card state-panel state-panel--error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <h2>Unable to Load Assigned Bus</h2>
+        <p>{{ loadError() }}</p>
+        <button type="button" class="btn-submit" (click)="loadAuthorizedBuses()">Retry</button>
+      </section>
+    } @else if (!selectedBus()) {
+      <section class="surface-card state-panel">
+        <mat-icon aria-hidden="true">no_transfer</mat-icon>
+        <h2>No Authorized Bus Assigned</h2>
+        <p>Your School Admin has not assigned an active bus to your account yet.</p>
+      </section>
+    } @else {
+      <!-- Authorized Bus & Controls -->
+      <section class="surface-card bus-card" aria-labelledby="assigned-bus-title">
+        <div class="bus-card__top">
+          <div>
+            <span class="bus-card__label">Authorized Bus Registration</span>
+            <h2 id="assigned-bus-title" class="bus-card__number">{{ selectedBus()!.busNumber }}</h2>
+          </div>
+
+          <span
+            class="sharing-pill"
+            [class.sharing-pill--live]="isSharingActive()"
+            [class.sharing-pill--stopped]="!isSharingActive()">
+            <span class="sharing-pill__dot"></span>
+            <span>{{ isSharingActive() ? 'Sharing Live' : 'Sharing Stopped' }}</span>
+          </span>
+        </div>
+
+        <div class="bus-card__metrics">
+          <div class="field-block">
+            <label>School</label>
+            <p>{{ selectedBus()!.schoolName }}</p>
+          </div>
+          <div class="field-block">
+            <label>GPS Mode</label>
+            <p>
+              {{ gps.trackingMode() === 'web-foreground' ? 'Browser GPS (Active while open)' : 'Idle' }}
+            </p>
+          </div>
+          <div class="field-block">
+            <label>Last Successful Update</label>
+            <p>
+              @if (gps.lastSentAt()) {
+                {{ gps.lastSentAt() | date: 'mediumTime' }}
+              } @else if (selectedBus()!.lastUpdatedAt) {
+                {{ selectedBus()!.lastUpdatedAt | date: 'short' }}
+              } @else {
+                Not shared yet
+              }
+            </p>
+          </div>
+          <div class="field-block">
+            <label>Last Coordinates</label>
+            <p>
+              @if (gps.lastCoordinates(); as coords) {
+                {{ coords.latitude.toFixed(5) }}, {{ coords.longitude.toFixed(5) }}
+                @if (coords.accuracyMeters !== null) {
+                  (±{{ coords.accuracyMeters.toFixed(0) }}m)
+                }
+              } @else {
+                Waiting for GPS fix
+              }
+            </p>
+          </div>
+        </div>
+
+        @if (gps.gpsError()) {
+          <div class="alert-banner alert-banner--error" role="alert">
+            <mat-icon aria-hidden="true">gps_off</mat-icon>
+            <div class="alert-banner__body">
+              <strong>GPS / Permission Issue</strong>
+              <p>{{ gps.gpsError() }}</p>
+            </div>
+          </div>
+        }
+
+        @if (gps.networkWarning()) {
+          <div class="alert-banner alert-banner--warn" role="status">
+            <mat-icon aria-hidden="true">wifi_off</mat-icon>
+            <div class="alert-banner__body">
+              <strong>Network Notice</strong>
+              <p>{{ gps.networkWarning() }}</p>
+            </div>
+          </div>
+        }
+
+        <div class="bus-card__controls">
+          @if (!isSharingActive()) {
+            <button
+              type="button"
+              class="btn-submit btn-share-start"
+              (click)="startSharing()"
+              [disabled]="actionInFlight()">
+              <mat-icon aria-hidden="true">my_location</mat-icon>
+              <span>{{ actionInFlight() ? 'Starting GPS...' : 'Start Sharing Location' }}</span>
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn-stop"
+              (click)="stopSharing()"
+              [disabled]="actionInFlight()">
+              <mat-icon aria-hidden="true">stop_circle</mat-icon>
+              <span>{{ actionInFlight() ? 'Stopping...' : 'Stop Sharing' }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</div>

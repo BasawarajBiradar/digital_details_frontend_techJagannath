@@ -1,0 +1,318 @@
+<div class="bus-admin">
+  <div class="bus-admin__container">
+    <!-- Header Banner -->
+    <header class="surface-card bus-admin__header">
+      <div class="bus-admin__title-group">
+        <div class="bus-admin__icon-badge">
+          <mat-icon aria-hidden="true">directions_bus</mat-icon>
+        </div>
+        <div>
+          <span class="bus-admin__kicker">School Transport Operations</span>
+          <h1 class="bus-admin__title">Bus Tracking &amp; Driver Management</h1>
+          <p class="bus-admin__subtitle">
+            Provision driver credentials, register school buses, and authorize active routes
+          </p>
+        </div>
+      </div>
+
+      <div class="bus-admin__stats">
+        <div class="stat-pill">
+          <span class="stat-pill__value">{{ activeDriversCount() }}</span>
+          <span class="stat-pill__label">Active Drivers</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-pill__value">{{ activeBusesCount() }}</span>
+          <span class="stat-pill__label">Active Buses</span>
+        </div>
+        <div class="stat-pill stat-pill--live">
+          <span class="stat-pill__value">{{ sharingBusesCount() }}</span>
+          <span class="stat-pill__label">Sharing Live</span>
+        </div>
+        <button type="button" class="btn-refresh" (click)="loadAll()" [disabled]="loading()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tab Bar -->
+    <nav class="bus-admin__tabs" aria-label="Driver and bus management sections">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.tab-btn--active]="activeTab() === 'drivers'"
+        (click)="setTab('drivers')">
+        <mat-icon aria-hidden="true">badge</mat-icon>
+        <span>Drivers ({{ drivers().length }})</span>
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.tab-btn--active]="activeTab() === 'buses'"
+        (click)="setTab('buses')">
+        <mat-icon aria-hidden="true">directions_bus</mat-icon>
+        <span>Buses &amp; Assignments ({{ buses().length }})</span>
+      </button>
+    </nav>
+
+    @if (loadError()) {
+      <div class="surface-card bus-admin__error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn-secondary" (click)="loadAll()">Retry</button>
+      </div>
+    }
+
+    <!-- TAB 1: DRIVERS -->
+    @if (activeTab() === 'drivers') {
+      <div class="bus-admin__grid">
+        <section class="surface-card form-card" aria-labelledby="driver-form-title">
+          <h2 id="driver-form-title" class="card-heading">
+            {{ editingDriverId() !== null ? 'Edit Driver Account' : 'Create Driver Account' }}
+          </h2>
+          <p class="card-caption">
+            Drivers log in using their registered 10-digit mobile number and password.
+          </p>
+
+          <form [formGroup]="driverForm" (ngSubmit)="submitDriver()" class="admin-form" novalidate>
+            <div class="field">
+              <label for="driver-name">Full Name *</label>
+              <input id="driver-name" type="text" formControlName="fullName" placeholder="e.g. Ramesh Kumar" />
+              @if (driverForm.controls.fullName.touched && driverForm.controls.fullName.invalid) {
+                <span class="field-err">Full name is required (max 150 chars).</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="driver-mobile">Mobile Number *</label>
+              <input id="driver-mobile" type="tel" formControlName="mobileNumber" placeholder="10-digit mobile number" />
+              @if (driverForm.controls.mobileNumber.touched && driverForm.controls.mobileNumber.invalid) {
+                <span class="field-err">Enter a valid 10-digit mobile number.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="driver-email">Email Address (Optional)</label>
+              <input id="driver-email" type="email" formControlName="emailId" placeholder="driver@school.edu" />
+              @if (driverForm.controls.emailId.touched && driverForm.controls.emailId.hasError('email')) {
+                <span class="field-err">Enter a valid email address.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="driver-password">
+                {{ editingDriverId() !== null ? 'New Password (Leave blank to keep current)' : 'Initial Password *' }}
+              </label>
+              <input
+                id="driver-password"
+                type="password"
+                formControlName="password"
+                placeholder="Minimum 8 characters" />
+              @if (driverForm.controls.password.touched && driverForm.controls.password.invalid) {
+                <span class="field-err">Password must be at least 8 characters.</span>
+              }
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-submit" [disabled]="submittingDriver()">
+                {{ submittingDriver() ? 'Saving...' : (editingDriverId() !== null ? 'Update Driver' : 'Create Driver') }}
+              </button>
+              @if (editingDriverId() !== null) {
+                <button type="button" class="btn-secondary" (click)="cancelEditDriver()">Cancel</button>
+              }
+            </div>
+          </form>
+        </section>
+
+        <section class="surface-card list-card" aria-labelledby="driver-list-title">
+          <div class="list-card__header">
+            <h2 id="driver-list-title" class="card-heading">School Drivers</h2>
+            <span class="count-chip">{{ drivers().length }} Total</span>
+          </div>
+
+          @if (loading()) {
+            <div class="state-box">
+              <span class="spinner" aria-hidden="true"></span>
+              <p>Loading drivers...</p>
+            </div>
+          } @else if (drivers().length === 0) {
+            <div class="state-box">
+              <mat-icon aria-hidden="true">person_off</mat-icon>
+              <p>No drivers registered for your school yet.</p>
+            </div>
+          } @else {
+            <div class="item-list">
+              @for (driver of drivers(); track driver.id) {
+                <article class="row-card">
+                  <div class="row-card__main">
+                    <div class="row-card__title-line">
+                      <strong>{{ driver.fullName }}</strong>
+                      <span
+                        class="status-badge"
+                        [class.status-badge--active]="driver.isActive"
+                        [class.status-badge--inactive]="!driver.isActive">
+                        {{ driver.isActive ? 'Active' : 'Deactivated' }}
+                      </span>
+                      @if (driver.isSharing) {
+                        <span class="status-badge status-badge--live">Sharing Live</span>
+                      }
+                    </div>
+                    <div class="row-card__meta">
+                      <span><mat-icon aria-hidden="true">call</mat-icon> {{ driver.mobileNumber }}</span>
+                      @if (driver.emailId) {
+                        <span><mat-icon aria-hidden="true">mail_outline</mat-icon> {{ driver.emailId }}</span>
+                      }
+                      <span>
+                        <mat-icon aria-hidden="true">directions_bus</mat-icon>
+                        {{ driver.assignedBusNumber ? ('Assigned: ' + driver.assignedBusNumber) : 'Unassigned' }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="row-card__actions">
+                    <button
+                      type="button"
+                      class="btn-secondary btn-sm"
+                      (click)="startEditDriver(driver)"
+                      [disabled]="busyDriverId() === driver.id">
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-sm"
+                      [class.btn-danger]="driver.isActive"
+                      [class.btn-success]="!driver.isActive"
+                      (click)="toggleDriverStatus(driver)"
+                      [disabled]="busyDriverId() === driver.id">
+                      {{ busyDriverId() === driver.id ? 'Updating...' : (driver.isActive ? 'Deactivate' : 'Activate') }}
+                    </button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    }
+
+    <!-- TAB 2: BUSES & ASSIGNMENTS -->
+    @if (activeTab() === 'buses') {
+      <div class="bus-admin__grid">
+        <section class="surface-card form-card" aria-labelledby="bus-form-title">
+          <h2 id="bus-form-title" class="card-heading">Register New Bus</h2>
+          <p class="card-caption">
+            Register school bus numbers so drivers can be authorized and parents can track them.
+          </p>
+
+          <form [formGroup]="busForm" (ngSubmit)="submitBus()" class="admin-form" novalidate>
+            <div class="field">
+              <label for="bus-number">Bus Registration Number *</label>
+              <input id="bus-number" type="text" formControlName="busNumber" placeholder="e.g. MH-12-AB-1001" />
+              @if (busForm.controls.busNumber.touched && busForm.controls.busNumber.invalid) {
+                <span class="field-err">Bus registration number is required.</span>
+              }
+            </div>
+
+            <button type="submit" class="btn-submit" [disabled]="submittingBus()">
+              {{ submittingBus() ? 'Registering...' : 'Register Bus' }}
+            </button>
+          </form>
+        </section>
+
+        <section class="surface-card list-card" aria-labelledby="bus-list-title">
+          <div class="list-card__header">
+            <h2 id="bus-list-title" class="card-heading">School Buses &amp; Driver Assignments</h2>
+            <span class="count-chip">{{ buses().length }} Total</span>
+          </div>
+
+          @if (loading()) {
+            <div class="state-box">
+              <span class="spinner" aria-hidden="true"></span>
+              <p>Loading buses...</p>
+            </div>
+          } @else if (buses().length === 0) {
+            <div class="state-box">
+              <mat-icon aria-hidden="true">directions_bus</mat-icon>
+              <p>No buses registered yet.</p>
+            </div>
+          } @else {
+            <div class="item-list">
+              @for (bus of buses(); track bus.busId) {
+                <article class="row-card row-card--bus">
+                  <div class="row-card__main">
+                    <div class="row-card__title-line">
+                      <strong>{{ bus.busNumber }}</strong>
+                      <span
+                        class="status-badge"
+                        [class.status-badge--active]="bus.isActive"
+                        [class.status-badge--inactive]="!bus.isActive">
+                        {{ bus.isActive ? 'Active' : 'Inactive' }}
+                      </span>
+                      @if (bus.isSharing) {
+                        <span class="status-badge status-badge--live">Sharing Live</span>
+                      }
+                    </div>
+                    <div class="row-card__meta">
+                      <span>
+                        <mat-icon aria-hidden="true">person</mat-icon>
+                        {{ bus.driverName ? (bus.driverName + ' (' + bus.driverMobileNumber + ')') : 'No driver assigned' }}
+                      </span>
+                      @if (bus.lastUpdatedAt) {
+                        <span>
+                          <mat-icon aria-hidden="true">schedule</mat-icon>
+                          Updated {{ bus.lastUpdatedAt | date: 'short' }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="row-card__bus-controls">
+                    @if (bus.isActive && !bus.driverUserId) {
+                      <div class="assign-inline">
+                        <select
+                          [attr.aria-label]="'Select driver for ' + bus.busNumber"
+                          [value]="selectedDriverByBus()[bus.busId] ?? ''"
+                          (change)="onSelectDriverForBus(bus.busId, $any($event.target).value)">
+                          <option value="">Select available driver</option>
+                          @for (avail of availableDrivers(); track avail.id) {
+                            <option [value]="avail.id">{{ avail.fullName }} ({{ avail.mobileNumber }})</option>
+                          }
+                        </select>
+                        <button
+                          type="button"
+                          class="btn-primary-sm"
+                          (click)="assignDriver(bus)"
+                          [disabled]="busyBusId() === bus.busId || !selectedDriverByBus()[bus.busId]">
+                          Assign
+                        </button>
+                      </div>
+                    } @else if (bus.driverUserId) {
+                      <button
+                        type="button"
+                        class="btn-secondary btn-sm"
+                        (click)="unassignDriver(bus)"
+                        [disabled]="busyBusId() === bus.busId">
+                        Unassign Driver
+                      </button>
+                    }
+
+                    <button
+                      type="button"
+                      class="btn-sm"
+                      [class.btn-danger]="bus.isActive"
+                      [class.btn-success]="!bus.isActive"
+                      (click)="toggleBusStatus(bus)"
+                      [disabled]="busyBusId() === bus.busId">
+                      {{ busyBusId() === bus.busId ? 'Updating...' : (bus.isActive ? 'Deactivate' : 'Activate') }}
+                    </button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    }
+  </div>
+
+  <app-dashboard-footer role="school-admin" />
+</div>

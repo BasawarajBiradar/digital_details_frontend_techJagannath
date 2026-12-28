@@ -1,0 +1,161 @@
+<div class="parent-bus">
+  <div class="parent-bus__container">
+    <header class="surface-card parent-bus__header">
+      <div class="parent-bus__title-wrap">
+        <div class="parent-bus__icon-box">
+          <mat-icon aria-hidden="true">directions_bus</mat-icon>
+        </div>
+        <div>
+          <span class="parent-bus__kicker">School Transport Live View</span>
+          <h1 class="parent-bus__title">School Bus Tracking</h1>
+          <p class="parent-bus__subtitle">Select any bus in your school to view its live location</p>
+        </div>
+      </div>
+
+      <button type="button" class="btn-refresh" (click)="loadSchoolBuses()" [disabled]="loadingBuses()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        <span>Refresh</span>
+      </button>
+    </header>
+
+    @if (loadError()) {
+      <div class="surface-card alert-error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ loadError() }}</span>
+        <button type="button" class="btn-refresh" (click)="loadSchoolBuses()">Retry</button>
+      </div>
+    }
+
+    <div class="parent-bus__layout">
+      <!-- Left: School Bus List -->
+      <section class="surface-card bus-list-card" aria-labelledby="school-buses-heading">
+        <div class="bus-list-card__header">
+          <h2 id="school-buses-heading">Registered School Buses</h2>
+          <span class="count-pill">{{ buses().length }}</span>
+        </div>
+
+        @if (loadingBuses()) {
+          <div class="empty-state">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Loading buses...</p>
+          </div>
+        } @else if (buses().length === 0) {
+          <div class="empty-state">
+            <mat-icon aria-hidden="true">directions_bus</mat-icon>
+            <p>No active buses registered for your school yet.</p>
+          </div>
+        } @else {
+          <div class="bus-items">
+            @for (bus of buses(); track bus.busId) {
+              <article
+                class="bus-item"
+                [class.bus-item--selected]="selectedBusId() === bus.busId">
+                <div class="bus-item__info">
+                  <div class="bus-item__top">
+                    <strong class="bus-item__number">{{ bus.busNumber }}</strong>
+                    <span
+                      class="status-chip"
+                      [class.status-chip--live]="bus.isSharing"
+                      [class.status-chip--stopped]="!bus.isSharing">
+                      {{ bus.isSharing ? 'Sharing Live' : 'Sharing Stopped' }}
+                    </span>
+                  </div>
+                  <p class="bus-item__driver">
+                    <mat-icon aria-hidden="true">person</mat-icon>
+                    <span>{{ bus.driverName || 'No driver assigned' }}</span>
+                  </p>
+                  <p class="bus-item__time">
+                    <mat-icon aria-hidden="true">schedule</mat-icon>
+                    <span>
+                      {{ bus.lastUpdatedAt ? ('Last update: ' + (bus.lastUpdatedAt | date: 'short')) : 'No location updates yet' }}
+                    </span>
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-track"
+                  (click)="trackBus(bus)">
+                  <mat-icon aria-hidden="true">my_location</mat-icon>
+                  <span>{{ selectedBusId() === bus.busId ? 'Tracking' : 'Track Bus' }}</span>
+                </button>
+              </article>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Right: Live Map Panel -->
+      <section class="surface-card map-card" aria-labelledby="live-map-heading">
+        <div class="map-card__header">
+          <div>
+            <h2 id="live-map-heading">
+              {{ selectedBus() ? ('Live Map — ' + selectedBus()!.busNumber) : 'Live Map' }}
+            </h2>
+            @if (liveLocation(); as loc) {
+              <p class="map-card__meta">
+                Driver: <strong>{{ loc.driverName || 'Not assigned' }}</strong>
+                •
+                @if (loc.updatedAt) {
+                  Last updated: {{ loc.updatedAt | date: 'mediumTime' }}
+                } @else {
+                  Last updated: Unavailable
+                }
+              </p>
+            }
+          </div>
+
+          <div class="map-card__badges">
+            <span
+              class="status-chip"
+              [class.status-chip--live]="statusLabel() === 'Sharing live'"
+              [class.status-chip--warn]="statusLabel() === 'Location unavailable' || statusLabel() === 'Connection lost' || statusLabel() === 'Stale location'"
+              [class.status-chip--stopped]="statusLabel() === 'Sharing stopped' || statusLabel() === 'Select a bus to track'">
+              {{ statusLabel() }}
+            </span>
+
+            @if (stream.connectionState() === 'polling-fallback') {
+              <span class="status-chip status-chip--info">5s Polling</span>
+            }
+          </div>
+        </div>
+
+        @if (stream.connectionError()) {
+          <div class="connection-banner" role="status">
+            <mat-icon aria-hidden="true">info_outline</mat-icon>
+            <span>{{ stream.connectionError() }}</span>
+          </div>
+        }
+
+        <div class="map-wrapper">
+          <div #mapContainer class="leaflet-host" aria-label="Live school bus map"></div>
+
+          @if (!selectedBus()) {
+            <div class="map-overlay">
+              <mat-icon aria-hidden="true">touch_app</mat-icon>
+              <p>Select a bus from the list and click <strong>Track Bus</strong>.</p>
+            </div>
+          } @else if (loadingLocation()) {
+            <div class="map-overlay">
+              <span class="spinner" aria-hidden="true"></span>
+              <p>Fetching bus coordinates...</p>
+            </div>
+          } @else if (!hasValidCoordinates()) {
+            <div class="map-overlay">
+              <mat-icon aria-hidden="true">location_off</mat-icon>
+              <p>
+                {{
+                  liveLocation()?.isSharing
+                    ? 'Location unavailable yet. Waiting for the driver’s first GPS fix.'
+                    : 'Sharing stopped and no prior location coordinates are available.'
+                }}
+              </p>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <app-dashboard-footer role="student" />
+</div>
