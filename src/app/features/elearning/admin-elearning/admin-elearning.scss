@@ -7,9 +7,10 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 6px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
+  box-shadow: var(--shadow-xs);
 
   &__btn {
     display: inline-flex;
@@ -19,12 +20,22 @@
     border-radius: 10px;
     border: 0;
     background: transparent;
-    color: #475569;
+    color: var(--color-text-muted);
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
 
-    &--active { background: #1677f8; color: #ffffff; box-shadow: 0 3px 10px rgba(22, 119, 248, 0.25); }
+    &:hover:not(&--active) {
+      background: var(--color-surface-inset);
+      color: var(--color-primary);
+    }
+
+    &--active {
+      background: var(--gradient-brand);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 94, 215, 0.25);
+    }
   }
 }
 
@@ -38,25 +49,28 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  span { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #64748b; }
-  strong { font-size: 24px; font-weight: 800; color: #0b1f3a; }
-  small { font-size: 12.5px; color: #475569; }
+  border-left: 3px solid var(--color-primary);
+  span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-subtle); }
+  strong { font-size: 24px; font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  small { font-size: 12.5px; color: var(--color-text-muted); }
 }
 
 .quick-card {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px;
+  padding: 15px;
   border-radius: 12px;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-surface-raised);
   text-align: left;
   cursor: pointer;
-  mat-icon { color: #1677f8; flex-shrink: 0; }
-  strong { display: block; font-size: 14px; color: #0b1f3a; }
-  span { font-size: 12px; color: #64748b; }
-  &:hover { border-color: #1677f8; background: #eaf2ff; }
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  mat-icon { color: var(--color-primary); flex-shrink: 0; }
+  strong { display: block; font-size: 14px; color: var(--color-text); }
+  span { font-size: 12px; color: var(--color-text-muted); }
+  &:hover { border-color: var(--color-primary); background: #F4F8FF; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
 }
 
 h2 { margin: 0 0 12px; font-size: 17px; color: #0b1f3a; }

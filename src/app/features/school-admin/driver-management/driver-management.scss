@@ -1,8 +1,9 @@
 .bus-admin {
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - 58px);
   background: var(--color-background);
-  padding: clamp(16px, 3vw, 28px);
-  padding-bottom: 110px;
+  padding: clamp(12px, 3vw, 24px);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 16px));
+  box-sizing: border-box;
 }
 
 .bus-admin__container {
@@ -10,58 +11,73 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+  min-width: 0;
 }
 
 .bus-admin__header {
-  padding: 20px 24px;
+  padding: clamp(16px, 2.5vw, 22px) clamp(16px, 2.5vw, 24px);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
+  background: var(--gradient-brand);
+  border: 0;
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px rgba(11, 42, 91, 0.18);
 }
 
 .bus-admin__title-group {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 240px;
 }
 
 .bus-admin__icon-badge {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--gradient-brand);
-  color: #fff;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
   display: grid;
   place-items: center;
 
   mat-icon {
-    font-size: 28px;
-    width: 28px;
-    height: 28px;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
   }
 }
 
 .bus-admin__kicker {
-  font-size: 11px;
+  display: inline-block;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-primary);
+  letter-spacing: 0.06em;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 3px;
 }
 
 .bus-admin__title {
-  margin: 2px 0 4px;
-  font-size: clamp(20px, 2.4vw, 26px);
-  color: var(--color-text);
+  margin: 2px 0 3px;
+  font-size: clamp(19px, 2.2vw, 23px);
+  font-weight: 700;
+  color: #FFFFFF;
 }
 
 .bus-admin__subtitle {
   margin: 0;
-  font-size: 14px;
-  color: var(--color-text-muted);
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .bus-admin__stats {
@@ -72,8 +88,8 @@
 }
 
 .stat-pill {
-  background: var(--color-surface-inset);
-  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   border-radius: 12px;
   padding: 8px 14px;
   display: flex;
@@ -83,20 +99,20 @@
   &__value {
     font-size: 18px;
     font-weight: 700;
-    color: var(--color-text);
+    color: #FFFFFF;
   }
 
   &__label {
     font-size: 11px;
-    color: var(--color-text-muted);
+    color: rgba(255, 255, 255, 0.82);
   }
 
   &--live {
-    background: #ecfdf5;
-    border-color: #a7f3d0;
+    background: rgba(16, 185, 129, 0.24);
+    border-color: rgba(110, 231, 183, 0.45);
 
     .stat-pill__value {
-      color: #047857;
+      color: #ECFDF5;
     }
   }
 }
@@ -138,23 +154,25 @@
 
 .bus-admin__grid {
   display: grid;
-  grid-template-columns: minmax(280px, 380px) 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(260px, 370px) minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
 
   @media (max-width: 900px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .form-card,
 .list-card {
-  padding: 22px;
+  padding: clamp(16px, 2.4vw, 22px);
+  min-width: 0;
 }
 
 .card-heading {
   margin: 0 0 6px;
-  font-size: 18px;
+  font-size: 17px;
+  font-weight: 600;
   color: var(--color-text);
 }
 

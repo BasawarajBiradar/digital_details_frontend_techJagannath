@@ -11,22 +11,29 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 6px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
+  box-shadow: var(--shadow-xs);
 
   &__tab {
-    padding: 7px 12px;
+    padding: 8px 14px;
     border-radius: 8px;
     border: 0;
     background: transparent;
-    color: #475569;
-    font-size: 12.5px;
+    color: var(--color-text-muted);
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &:hover:not(&--active) {
+      background: var(--color-surface-inset);
+      color: var(--color-text);
+    }
 
     &--active {
-      background: #1677f8;
+      background: var(--color-primary);
       color: #ffffff;
     }
   }
@@ -36,6 +43,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 14px;
 
@@ -43,13 +51,13 @@
     margin: 0;
     font-size: 17px;
     font-weight: 700;
-    color: #0b1f3a;
+    color: var(--color-text);
   }
 
   p {
     margin: 3px 0 0;
     font-size: 13px;
-    color: #64748b;
+    color: var(--color-text-muted);
   }
 }
 

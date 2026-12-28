@@ -1,7 +1,8 @@
 .driver-portal {
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - 58px);
   background: var(--color-background);
-  padding: clamp(16px, 3vw, 28px);
+  padding: clamp(12px, 3vw, 24px);
+  box-sizing: border-box;
 }
 
 .driver-portal__container {
@@ -9,58 +10,83 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+  min-width: 0;
 }
 
 .driver-header {
-  padding: 20px 24px;
+  padding: clamp(16px, 2.5vw, 22px) clamp(16px, 2.5vw, 24px);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+  background: var(--gradient-brand);
+  border: 0;
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(11, 42, 91, 0.18);
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.26);
+    }
+  }
 }
 
 .driver-header__left {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  flex: 1 1 220px;
 }
 
 .driver-header__avatar {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--gradient-brand);
-  color: #fff;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
   display: grid;
   place-items: center;
 
   mat-icon {
-    font-size: 28px;
-    width: 28px;
-    height: 28px;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
   }
 }
 
 .driver-header__kicker {
-  font-size: 11px;
+  display: inline-block;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-primary);
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 3px;
 }
 
 .driver-header__title {
   margin: 2px 0;
-  font-size: clamp(19px, 2.4vw, 24px);
-  color: var(--color-text);
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .driver-header__identity {
   margin: 0;
   font-size: 13px;
-  color: var(--color-text-muted);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .driver-header__actions {

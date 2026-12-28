@@ -17,59 +17,96 @@ body {
     )
   ));
 
-  // ─── Official TapAxe Enterprise Brand Tokens ────────────────────────────────
-  --color-background:        #F4F8FF;          // Brand soft canvas
-  --color-surface:           #FFFFFF;          // Pure white card surfaces
-  --color-surface-raised:    #FFFFFF;          // Elevated cards
-  --color-surface-inset:     #EAF2FF;          // Light blue tint for badges, tags, inputs
+  // ─── Official TapAxe Enterprise Brand & Semantic Tokens ─────────────────────
+  --font-sans:               'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --color-primary:           #1677F8;          // Official TapAxe Royal Blue
-  --color-primary-dark:      #0F63D8;          // Deep brand blue
-  --color-primary-hover:     #0D56BD;          // Hover state for primary buttons
+  --color-background:        #EEF3FA;          // Enterprise SaaS slate-blue canvas
+  --color-surface:           #FFFFFF;          // Crisp elevated card surface
+  --color-surface-raised:    #F8FAFC;          // Table / inset surface
+  --color-surface-inset:     #EFF6FF;          // Subtle blue tint
 
-  --color-accent:            #00B4D8;          // Modern cyan accent
-  --color-accent-bright:     #38BDF8;          // Highlight cyan
+  --color-primary:           #0F5ED7;          // Enterprise TapAxe Cobalt Blue
+  --color-primary-dark:      #0B2A5B;          // Deep Enterprise Navy Blue
+  --color-primary-hover:     #0D4FC2;          // Hover blue
 
-  --color-text:              #0B1F3A;          // Deep navy for body text
-  --color-text-muted:        #4B617E;          // Slate for captions & labels
-  --color-text-subtle:       #7E92A9;          // Subtle steel for borders & placeholders
-  --color-text-on-brand:     #FFFFFF;          // White text on buttons
+  --color-accent:            #00B4D8;          // Cyan accent
+  --color-accent-bright:     #38BDF8;
 
-  --color-border:            #DCE5F1;          // Subtle steel border with blue undertone
-  --color-border-strong:     #BDCEDB;          // High-contrast border
+  --color-text:              #0F172A;          // Slate navy primary text
+  --color-text-muted:        #475569;          // Muted slate secondary text
+  --color-text-subtle:       #64748B;          // Subtle metadata slate
+  --color-text-on-brand:     #FFFFFF;
 
-  --color-black:             #0B1F3A;
+  --color-success:           #15803D;
+  --color-success-bg:        #ECFDF5;
+  --color-success-border:    #BBF7D0;
+  --color-warning:           #B45309;
+  --color-warning-bg:        #FFFBEB;
+  --color-warning-border:    #FDE68A;
+  --color-error:             #B91C1C;
+  --color-error-bg:          #FEF2F2;
+  --color-error-border:      #FECACA;
+  --color-info-bg:           #EFF6FF;
+  --color-info-border:       #BFDBFE;
 
-  --color-shadow:            rgba(11, 31, 58, 0.04);
-  --color-shadow-md:         rgba(11, 31, 58, 0.08);
-  --color-shadow-lg:         rgba(11, 31, 58, 0.14);
-  --color-glow:              rgba(22, 119, 248, 0.12);
+  --color-border:            #D8E2F0;          // Crisp SaaS hairline border
+  --color-border-strong:     #CBD5E1;
+
+  --color-black:             #0F172A;
+
+  --radius-sm:               6px;
+  --radius-md:               10px;
+  --radius-lg:               14px;
+  --radius-xl:               18px;
+
+  --color-shadow:            rgba(11, 31, 58, 0.05);
+  --color-shadow-md:         rgba(11, 31, 58, 0.09);
+  --color-shadow-lg:         rgba(11, 31, 58, 0.16);
+  --shadow-xs:               0 1px 2px rgba(11, 31, 58, 0.04);
+  --shadow-sm:               0 2px 8px rgba(11, 31, 58, 0.05), 0 1px 2px rgba(11, 31, 58, 0.04);
+  --shadow-md:               0 8px 24px rgba(11, 31, 58, 0.08), 0 2px 6px rgba(11, 31, 58, 0.04);
+  --color-glow:              rgba(15, 94, 215, 0.16);
   --color-glow-cyan:         rgba(0, 180, 216, 0.14);
 
-  // Signature gradient
-  --gradient-brand:          linear-gradient(135deg, #1677F8 0%, #0F63D8 100%);
-  --gradient-brand-135:      linear-gradient(135deg, #1677F8 0%, #0F63D8 100%);
+  // Subtle brand accent gradient for heroes, headers & badges
+  --gradient-brand:          linear-gradient(135deg, #0B2A5B 0%, #0F5ED7 100%);
+  --gradient-brand-135:      linear-gradient(135deg, #0B2A5B 0%, #0F5ED7 100%);
 
   background-color: var(--color-background);
   color: var(--color-text);
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
   margin: 0;
   padding: 0;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+// Accessible keyboard focus across native interactive elements
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 // ─── Surface Card ─────────────────────────────────────────────────────────────
 .surface-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  box-shadow: 0 2px 12px var(--color-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 
   &--hoverable:hover {
-    box-shadow: 0 6px 20px var(--color-shadow-md);
-    border-color: var(--color-primary);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: #93C5FD;
+    transform: translateY(-1px);
   }
 }
 
@@ -100,32 +137,33 @@ body {
 // ─── Submit Button ────────────────────────────────────────────────────────────
 .btn-submit {
   width: 100%;
-  min-height: 48px;
+  min-height: 46px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 24px;
-  font-size: 15px;
-  font-weight: 700;
+  padding: 11px 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--color-text-on-brand);
-  background: var(--gradient-brand);
-  border: none;
-  border-radius: 12px;
+  background: var(--color-primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(22, 119, 248, 0.25);
-  transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(22, 119, 248, 0.18);
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
   }
 
   &:not(:disabled):hover {
+    background: var(--color-primary-dark);
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(22, 119, 248, 0.35);
+    box-shadow: 0 6px 16px rgba(22, 119, 248, 0.26);
   }
 
   &:not(:disabled):active {
@@ -290,6 +328,32 @@ body {
     font-weight: 500;
     caret-color: var(--color-primary) !important;
   }
+}
+
+// ─── Material Dialog, Menu, Paginator & Selection Polish ────────────────────
+.mat-mdc-dialog-container {
+  max-width: calc(100vw - 24px) !important;
+
+  .mdc-dialog__surface {
+    border-radius: 18px !important;
+    border: 1px solid var(--color-border);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18) !important;
+  }
+}
+
+.mat-mdc-select-panel,
+.mat-mdc-menu-panel {
+  background: #FFFFFF !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.mat-mdc-paginator {
+  background: var(--color-surface) !important;
+  color: var(--color-text-muted) !important;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.8125rem !important;
 }
 
 // ─── Browser Compatibility Overrides ─────────────────────────────────────────

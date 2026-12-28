@@ -1,49 +1,55 @@
 .el-page {
-  min-height: calc(100vh - 56px);
-  background: var(--color-background, #f6f9fd);
-  padding: clamp(16px, 3vw, 28px) clamp(12px, 3vw, 24px) 48px;
+  min-height: calc(100vh - 58px);
+  background: var(--color-background, #f5f8fc);
+  padding: clamp(12px, 3vw, 24px) clamp(12px, 3vw, 24px) calc(96px + env(safe-area-inset-bottom, 16px));
   box-sizing: border-box;
-  font-family: var(--font-sans, 'Plus Jakarta Sans', 'Inter', sans-serif);
+  font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
 }
 
 .el-container {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+  min-width: 0;
 }
 
 .el-card {
-  background: #ffffff;
+  background: var(--color-surface, #ffffff);
   border: 1px solid var(--color-border, #e2e8f0);
-  border-radius: 16px;
-  padding: clamp(16px, 2.5vw, 24px);
-  box-shadow: 0 2px 10px rgba(11, 31, 58, 0.04);
+  border-radius: 14px;
+  padding: clamp(14px, 2.5vw, 22px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(15, 23, 42, 0.06));
+  min-width: 0;
 }
 
 .el-hero {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
+  background: var(--gradient-brand);
+  border: 0;
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(11, 42, 91, 0.18);
 
   &__leading {
     display: flex;
     align-items: flex-start;
     gap: 14px;
     min-width: 0;
-    flex: 1;
+    flex: 1 1 240px;
   }
 
   &__icon {
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #eaf2ff 0%, #d8e7ff 100%);
-    border: 1px solid #c7dcfc;
-    color: var(--color-primary, #1677f8);
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -52,25 +58,39 @@
 
   &__kicker {
     display: inline-block;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: var(--color-primary, #1677f8);
-    margin-bottom: 4px;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 5px;
   }
 
   h1 {
     margin: 0;
-    font-size: clamp(20px, 2.4vw, 26px);
-    font-weight: 800;
-    color: var(--color-text-primary, #0b1f3a);
+    font-size: clamp(19px, 2.2vw, 23px);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #ffffff;
   }
 
   p {
-    margin: 4px 0 0;
+    margin: 3px 0 0;
     font-size: 13.5px;
-    color: var(--color-text-secondary, #475569);
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .el-btn--secondary {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.26);
+    }
   }
 }
 

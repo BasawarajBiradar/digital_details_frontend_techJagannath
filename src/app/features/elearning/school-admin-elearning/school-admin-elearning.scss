@@ -14,9 +14,9 @@
   flex-direction: column;
   gap: 6px;
 
-  &__label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+  &__label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
   &__row { display: flex; gap: 6px; flex-wrap: wrap; }
-  &__value { font-size: 20px; font-weight: 800; color: #0b1f3a; }
+  &__value { font-size: 19px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
   &__sub { font-size: 12.5px; color: #475569; }
 }
 

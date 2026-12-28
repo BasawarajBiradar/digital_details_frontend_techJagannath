@@ -42,6 +42,10 @@ export class ParentBusTracking implements OnInit, AfterViewInit, OnDestroy {
 
   private map: L.Map | null = null;
   private busMarker: L.Marker | null = null;
+  private resizeObserver: ResizeObserver | null = null;
+  private readonly onWindowResize = () => {
+    this.map?.invalidateSize();
+  };
 
   readonly selectedBus = computed(() => {
     const id = this.selectedBusId();
@@ -114,6 +118,13 @@ export class ParentBusTracking implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stream.stopWatching();
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', this.onWindowResize);
+    }
     if (this.map) {
       this.map.remove();
       this.map = null;
@@ -193,6 +204,15 @@ export class ParentBusTracking implements OnInit, AfterViewInit, OnDestroy {
       maxZoom: BUS_MAP_CONFIG.maxZoom,
     }).addTo(this.map);
 
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.map?.invalidateSize();
+      });
+      this.resizeObserver.observe(this.mapContainer.nativeElement);
+    }
+    window.addEventListener('resize', this.onWindowResize);
+    setTimeout(() => this.map?.invalidateSize(), 120);
+
     const loc = this.liveLocation();
     if (loc) {
       this.updateMapMarker(loc);
@@ -215,7 +235,7 @@ export class ParentBusTracking implements OnInit, AfterViewInit, OnDestroy {
 
     const latLng: L.LatLngExpression = [loc.latitude, loc.longitude];
     const popupHtml = `
-      <div style="font-family: sans-serif; min-width: 150px;">
+      <div style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; min-width: 160px; line-height: 1.45;">
         <strong>${this.escapeHtml(loc.busNumber)}</strong><br/>
         <span>Driver: ${this.escapeHtml(loc.driverName || 'Assigned driver')}</span><br/>
         <span>Status: ${loc.isSharing ? 'Sharing live' : 'Sharing stopped'}</span>

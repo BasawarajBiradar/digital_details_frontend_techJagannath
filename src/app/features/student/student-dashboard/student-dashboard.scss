@@ -11,9 +11,7 @@ $border-specular: rgba(255, 255, 255, 0.92);
 :host {
   display: block;
   min-height: 100%;
-  background: radial-gradient(1100px 700px at 12% -2%, rgba(22, 119, 248, 0.06) 0%, transparent 60%),
-              radial-gradient(900px 600px at 88% 98%, rgba(14, 165, 233, 0.05) 0%, transparent 55%),
-              #F8FAFC;
+  background: var(--color-background, #F5F8FC);
 }
 
 // Layout
@@ -22,8 +20,8 @@ $border-specular: rgba(255, 255, 255, 0.92);
   flex-direction: column;
   gap: 18px;
   padding: clamp(12px, 2.5vw, 24px);
-  padding-bottom: calc(90px + env(safe-area-inset-bottom, 16px));
-  max-width: 640px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 16px));
+  max-width: 680px;
   margin: 0 auto;
   box-sizing: border-box;
 
@@ -46,28 +44,27 @@ $border-specular: rgba(255, 255, 255, 0.92);
   min-width: 0;
 }
 
-// Base Frosted Glass Surfaces (Cards)
+// Base Enterprise SaaS Surfaces (Cards)
 .id-card,
 .todays-updates,
 .dashboard__error,
 .loading-card {
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid $border-specular;
-  border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(15, 63, 130, 0.05), inset 0 1px #fff;
-  backdrop-filter: blur(20px);
+  background: var(--color-surface, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
   box-sizing: border-box;
 }
 
 // Sub-Surfaces (Activity Tiles & Field Cells)
 .update-card,
 .details-field {
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(220, 232, 248, 0.75);
-  border-radius: 13px;
-  box-shadow: 0 2px 8px rgba(15, 63, 130, 0.03), inset 0 1px #fff;
-  backdrop-filter: blur(12px);
+  background: var(--color-surface-raised, #F8FAFC);
+  border: 1px solid var(--color-border, #E2E8F0);
+  border-radius: 12px;
+  box-shadow: none;
   box-sizing: border-box;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 // Error & Loading States
@@ -127,13 +124,14 @@ $border-specular: rgba(255, 255, 255, 0.92);
   overflow: hidden;
 
   &__band {
-    background: linear-gradient(135deg, rgba(236, 244, 255, 0.9) 0%, rgba(246, 250, 255, 0.65) 100%);
-    border-bottom: 1px solid $border-glass;
-    padding: 11px 15px;
+    background: var(--gradient-brand);
+    border-bottom: 0;
+    padding: 13px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    color: #fff;
   }
 
   &__band-brand {
@@ -145,18 +143,18 @@ $border-specular: rgba(255, 255, 255, 0.92);
   }
 
   &__logo-wrap {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     overflow: hidden;
     padding: 2px;
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid $border-glass;
-    box-shadow: 0 2px 6px rgba(15, 63, 130, 0.08);
+    background: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 2px 8px rgba(11, 31, 58, 0.18);
 
     &--fallback {
-      background: #EAF2FF;
-      color: $blue;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
       mat-icon { font-size: 18px; }
     }
   }
@@ -174,9 +172,9 @@ $border-specular: rgba(255, 255, 255, 0.92);
   }
 
   &__school-name {
-    font-size: 0.84rem;
-    font-weight: 800;
-    color: $navy;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #fff;
     line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
@@ -184,10 +182,10 @@ $border-specular: rgba(255, 255, 255, 0.92);
   }
 
   &__badge-tag {
-    font-size: 0.63rem;
-    font-weight: 700;
-    color: $muted;
-    letter-spacing: 0.04em;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.82);
+    letter-spacing: 0.05em;
     text-transform: uppercase;
   }
 
@@ -195,24 +193,24 @@ $border-specular: rgba(255, 255, 255, 0.92);
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: rgba(22, 119, 248, 0.08);
-    border: 1px solid rgba(22, 119, 248, 0.22);
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
     font-weight: 700;
     flex-shrink: 0;
   }
 
   &__uid-label {
     font-size: 0.58rem;
-    color: $blue-dark;
+    color: rgba(255, 255, 255, 0.85);
     text-transform: uppercase;
   }
 
   &__uid-value {
-    font-size: 0.66rem;
-    font-weight: 800;
-    color: $blue-dark;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #fff;
   }
 
   &__hero {
@@ -464,6 +462,7 @@ $border-specular: rgba(255, 255, 255, 0.92);
 // Today Overview
 .todays-updates {
   padding: clamp(14px, 2.5vw, 20px);
+  border-top: 3px solid var(--color-primary);
 
   &__header {
     display: flex;
@@ -509,23 +508,26 @@ $border-specular: rgba(255, 255, 255, 0.92);
 .update-card {
   display: flex;
   min-width: 0;
-  min-height: 80px;
+  min-height: 82px;
   flex-direction: column;
   justify-content: space-between;
-  gap: 7px;
-  padding: 11px 13px;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #fff;
 
   &--interactive {
     color: inherit;
     text-decoration: none;
     cursor: pointer;
+    border-left: 3px solid var(--color-primary);
+    box-shadow: var(--shadow-xs);
 
     &:hover {
-      background: rgba(255, 255, 255, 0.95);
-      border-color: rgba(22, 119, 248, 0.4);
-      box-shadow: 0 6px 18px rgba(22, 119, 248, 0.12), inset 0 1px #fff;
+      background: #F8FBFF;
+      border-color: var(--color-primary);
+      box-shadow: 0 6px 18px rgba(15, 94, 215, 0.12);
       transform: translateY(-2px);
-      .update-card__action-indicator { color: $blue; transform: translateX(2px); }
+      .update-card__action-indicator { color: var(--color-primary); transform: translateX(2px); }
     }
   }
 

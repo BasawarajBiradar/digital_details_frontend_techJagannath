@@ -17,6 +17,10 @@
   }
 }
 
+.tap-photos__hero-card {
+  border-top: 3px solid var(--color-primary);
+}
+
 // ─── Hero Header & Filter Card ───────────────────────────────────────────────
 .tap-photos__hero-card,
 .tap-photos__filter-card {
@@ -24,7 +28,7 @@
   border: 1px solid var(--color-border);
   border-radius: 16px;
   padding: 16px 20px;
-  box-shadow: 0 2px 12px var(--color-shadow);
+  box-shadow: var(--shadow-sm);
 }
 
 .tap-photos__hero-row,

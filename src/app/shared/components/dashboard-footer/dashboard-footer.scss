@@ -11,17 +11,35 @@
 
 .dashboard-footer {
   width: 100%;
-  padding: 8px 12px 6px;
-  background: var(--color-surface);
+  padding: 6px 12px 6px;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-top: 1px solid var(--color-border);
+  box-shadow: 0 -4px 18px rgba(11, 31, 58, 0.07);
+  box-sizing: border-box;
+
+  @media (min-width: 768px) {
+    width: fit-content;
+    max-width: calc(100vw - 32px);
+    margin: 0 auto 14px;
+    padding: 7px 14px 6px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(11, 31, 58, 0.13), 0 2px 6px rgba(11, 31, 58, 0.05);
+  }
 }
 
 .dashboard-footer__nav {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  max-width: 960px;
+  gap: 5px;
+  max-width: 1020px;
   margin: 0 auto;
+
+  @media (min-width: 768px) {
+    gap: 6px;
+  }
 }
 
 .dashboard-footer__nav--teacher {
@@ -31,11 +49,12 @@
 .dashboard-footer__nav--student {
   grid-template-columns: repeat(8, minmax(0, 1fr));
 
-  @media (max-width: 600px) {
-    grid-template-columns: repeat(8, minmax(66px, 1fr));
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(8, minmax(64px, 1fr));
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
 
     &::-webkit-scrollbar {
       display: none;
@@ -46,26 +65,38 @@
 .dashboard-footer__item {
   display: flex;
   min-width: 0;
-  min-height: 56px;
+  min-height: 54px;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 4px;
-  padding: 6px 3px;
+  gap: 3px;
+  padding: 6px 4px;
   border-radius: 10px;
   color: var(--color-text-subtle);
-  font-size: clamp(0.58rem, 2.4vw, 0.72rem);
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: clamp(0.625rem, 2.2vw, 0.72rem);
+  font-weight: 600;
+  line-height: 1.15;
   text-align: center;
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  scroll-snap-align: start;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 
   &:hover,
-  &:focus-visible,
-  &--active {
+  &:focus-visible {
     background: var(--color-surface-inset);
     color: var(--color-primary);
+  }
+
+  &--active {
+    background: var(--gradient-brand);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(15, 94, 215, 0.28);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--gradient-brand);
+      color: #FFFFFF;
+    }
   }
 
   &:focus-visible {
@@ -74,9 +105,9 @@
   }
 
   mat-icon {
-    width: 21px;
-    height: 21px;
-    font-size: 21px;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
   }
 
   span {

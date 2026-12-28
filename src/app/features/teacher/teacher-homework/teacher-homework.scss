@@ -17,12 +17,16 @@
   }
 }
 
+.teacher-homework__header-card {
+  border-top: 3px solid var(--color-primary);
+}
+
 .teacher-homework__header-card,
 .teacher-homework__form-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 16px;
-  box-shadow: 0 2px 10px rgba(11, 31, 58, 0.04);
+  box-shadow: var(--shadow-sm);
   padding: 20px 24px;
 }
 
