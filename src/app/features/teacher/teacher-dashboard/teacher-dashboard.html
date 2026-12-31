@@ -129,21 +129,35 @@
       @if (updateItems().length) {
         <section class="todays-updates" aria-labelledby="todays-updates-title">
           <div class="todays-updates__header">
-            <h2 id="todays-updates-title">Today's updates</h2>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <app-feature-illustration kind="teacher-portal" [size]="38" />
+              <h2 id="todays-updates-title">Today's updates</h2>
+            </div>
             <mat-icon aria-hidden="true">today</mat-icon>
           </div>
           <div class="todays-updates__grid">
             @for (item of updateItems(); track item.label) {
               @if (item.link; as link) {
                 <a class="update-card update-card--link" [routerLink]="link" [attr.aria-label]="item.label">
-                  <mat-icon class="update-card__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+                  <div class="update-card__icon-box" [class]="item.iconTone">
+                    <mat-icon class="update-card__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+                  </div>
                   <span class="update-card__label">{{ item.label }}</span>
                   <strong class="update-card__value">{{ item.value }}</strong>
+                  @if (item.subtitle) {
+                    <span class="update-card__desc">{{ item.subtitle }}</span>
+                  }
                 </a>
               } @else {
                 <article class="update-card">
+                  <div class="update-card__icon-box" [class]="item.iconTone">
+                    <mat-icon class="update-card__icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+                  </div>
                   <span class="update-card__label">{{ item.label }}</span>
                   <strong class="update-card__value">{{ item.value }}</strong>
+                  @if (item.subtitle) {
+                    <span class="update-card__desc">{{ item.subtitle }}</span>
+                  }
                 </article>
               }
             }

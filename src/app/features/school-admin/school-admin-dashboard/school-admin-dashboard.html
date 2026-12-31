@@ -26,7 +26,7 @@
             />
           } @else {
             <div class="dashboard__logo-box dashboard__logo-box--placeholder">
-              <mat-icon aria-hidden="true">school</mat-icon>
+              <app-feature-illustration kind="school-admin" [size]="44" />
             </div>
           }
 
@@ -50,18 +50,18 @@
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <button
           type="button"
-          class="btn-full-details"
+          class="btn-full-details btn-full-details--bus"
           (click)="goToDriverManagement()"
           aria-label="Open Bus Tracking and Driver Management">
-          <mat-icon aria-hidden="true">directions_bus</mat-icon>
+          <span class="btn-icon-badge icon-tone--cyan"><mat-icon aria-hidden="true">directions_bus</mat-icon></span>
           <span>Drivers &amp; Buses</span>
         </button>
         <button
           type="button"
-          class="btn-full-details"
+          class="btn-full-details btn-full-details--elearning"
           (click)="goToElearningOverview()"
           aria-label="Open School E-Learning Overview">
-          <mat-icon aria-hidden="true">menu_book</mat-icon>
+          <span class="btn-icon-badge icon-tone--violet"><mat-icon aria-hidden="true">menu_book</mat-icon></span>
           <span>E-Learning</span>
         </button>
         <div class="status-pill status-pill--live" aria-label="Status: Live Portal Online">
@@ -82,7 +82,7 @@
               class="filter-toggle"
               [class.filter-toggle--active]="selectedRoleId() === null"
               (click)="setRole(null)">
-              <mat-icon aria-hidden="true">groups</mat-icon>
+              <span class="filter-toggle__icon icon-tone--indigo"><mat-icon aria-hidden="true">groups</mat-icon></span>
               <span>All Users</span>
             </button>
             <button
@@ -90,7 +90,7 @@
               class="filter-toggle"
               [class.filter-toggle--active]="selectedRoleId() === 3"
               (click)="setRole(3)">
-              <mat-icon aria-hidden="true">school</mat-icon>
+              <span class="filter-toggle__icon icon-tone--blue"><mat-icon aria-hidden="true">school</mat-icon></span>
               <span>Students</span>
             </button>
             <button
@@ -98,7 +98,7 @@
               class="filter-toggle"
               [class.filter-toggle--active]="selectedRoleId() === 4"
               (click)="setRole(4)">
-              <mat-icon aria-hidden="true">badge</mat-icon>
+              <span class="filter-toggle__icon icon-tone--teal"><mat-icon aria-hidden="true">badge</mat-icon></span>
               <span>Teachers</span>
             </button>
           </div>
@@ -186,7 +186,7 @@
         <section class="registrations-card surface-card" aria-labelledby="registrations-heading">
           <div class="registrations-card__header">
             <div class="registrations-card__title-wrap">
-              <div class="icon-bubble">
+              <div class="icon-bubble icon-tone--blue">
                 <mat-icon aria-hidden="true">how_to_reg</mat-icon>
               </div>
               <div>
@@ -248,9 +248,7 @@
             </div>
           } @else {
             <div class="registrations-card__empty">
-              <div class="empty-bubble">
-                <mat-icon aria-hidden="true">group_off</mat-icon>
-              </div>
+              <app-feature-illustration kind="attendance" [size]="48" />
               <h3>No Members Found</h3>
               <p>No registration records match the current filter criteria.</p>
             </div>
@@ -261,7 +259,7 @@
         <section class="chart-card surface-card" aria-labelledby="attendance-chart-heading">
           <div class="chart-card__header">
             <div class="chart-card__title-wrap">
-              <div class="icon-bubble icon-bubble--chart">
+              <div class="icon-bubble icon-bubble--chart icon-tone--amber">
                 <mat-icon aria-hidden="true">pie_chart</mat-icon>
               </div>
               <div>

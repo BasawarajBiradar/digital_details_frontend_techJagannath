@@ -122,7 +122,7 @@
           <button type="button" class="btn-view-details" #detailsTrigger (click)="openDetails(detailsTrigger)"
             aria-haspopup="dialog" [attr.aria-expanded]="showDetails()" aria-label="View Full Student Details">
             <div class="btn-view-details__inner">
-              <div class="btn-view-details__icon-box">
+              <div class="btn-view-details__icon-box icon-tone--indigo">
                 <mat-icon aria-hidden="true">badge</mat-icon>
               </div>
               <div class="btn-view-details__text">
@@ -156,9 +156,7 @@
       <section class="todays-updates" aria-labelledby="todays-updates-title">
         <div class="todays-updates__header">
           <div class="todays-updates__title-group">
-            <div class="todays-updates__header-icon">
-              <mat-icon aria-hidden="true">dashboard</mat-icon>
-            </div>
+            <app-feature-illustration kind="student-portal" [size]="40" />
             <div>
               <h2 id="todays-updates-title" class="todays-updates__heading">Today's Overview</h2>
               <p class="todays-updates__subheading">Daily academic and attendance updates</p>
@@ -172,7 +170,7 @@
           <a class="update-card update-card--interactive" [routerLink]="item.link"
             [attr.aria-label]="item.label + ': ' + item.value + '. Click to view details.'">
             <div class="update-card__top">
-              <div class="update-card__icon-box">
+              <div class="update-card__icon-box" [ngClass]="item.iconTone || 'icon-tone--blue'">
                 <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
               </div>
               <div class="update-card__action-indicator">
@@ -185,12 +183,15 @@
                 [ngClass]="item.statusClass || ''">
                 {{ item.value }}
               </strong>
+              @if (item.subtitle) {
+                <span class="update-card__desc">{{ item.subtitle }}</span>
+              }
             </div>
           </a>
           } @else {
           <article class="update-card update-card--info" [attr.aria-label]="item.label + ': ' + item.value">
             <div class="update-card__top">
-              <div class="update-card__icon-box">
+              <div class="update-card__icon-box" [ngClass]="item.iconTone || 'icon-tone--blue'">
                 <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
               </div>
             </div>
@@ -200,6 +201,9 @@
                 [ngClass]="item.statusClass || ''">
                 {{ item.value }}
               </strong>
+              @if (item.subtitle) {
+                <span class="update-card__desc">{{ item.subtitle }}</span>
+              }
             </div>
           </article>
           }

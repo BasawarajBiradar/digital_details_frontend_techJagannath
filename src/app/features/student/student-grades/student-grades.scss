@@ -14,10 +14,10 @@
   }
 
   &__header {
-    border-top: 3px solid var(--color-primary);
+    padding: 20px 24px;
+    border-radius: 16px;
   }
 
-  &__header,
   &__card,
   &__grade-card {
     padding: 20px 24px;

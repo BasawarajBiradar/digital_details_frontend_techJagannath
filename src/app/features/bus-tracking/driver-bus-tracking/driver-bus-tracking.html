@@ -3,9 +3,7 @@
     <!-- Driver Header -->
     <header class="surface-card driver-header">
       <div class="driver-header__left">
-        <div class="driver-header__avatar">
-          <mat-icon aria-hidden="true">directions_bus</mat-icon>
-        </div>
+        <app-feature-illustration kind="bus-tracking" [size]="46" />
         <div>
           <span class="driver-header__kicker">TAPAXE Driver Console</span>
           <h1 class="driver-header__title">{{ selectedBus()?.schoolName || 'Authorized Bus Portal' }}</h1>

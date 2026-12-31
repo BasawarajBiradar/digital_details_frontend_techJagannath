@@ -39,6 +39,22 @@
         background: rgba(255, 255, 255, 0.25);
         border-color: rgba(255, 255, 255, 0.45);
       }
+
+      .btn-icon-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        border: 1px solid transparent;
+
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+        }
+      }
     }
 
     .status-pill--live {
@@ -307,9 +323,9 @@
 .filter-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 40px;
-  padding: 6px 16px;
+  padding: 6px 14px 6px 8px;
   border-radius: 999px;
   border: 1px solid #E2E8F0;
   background: #FFFFFF;
@@ -319,21 +335,35 @@
   cursor: pointer;
   transition: all 0.15s ease;
 
-  mat-icon { font-size: 18px; width: 18px; height: 18px; color: #64748B; }
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+
+    mat-icon { font-size: 16px; width: 16px; height: 16px; }
+  }
 
   &:hover:not(&--active) {
     background: #F0F6FE;
     border-color: #1677F8;
     color: #1677F8;
-    mat-icon { color: #1677F8; }
   }
 
   &--active {
-    background: #1677F8;
-    border-color: #1677F8;
+    background: var(--gradient-brand);
+    border-color: var(--color-primary);
     color: #FFFFFF;
-    box-shadow: 0 2px 8px rgba(22, 119, 248, 0.28);
-    mat-icon { color: #FFFFFF; }
+    box-shadow: 0 2px 8px rgba(15, 94, 215, 0.28);
+
+    .filter-toggle__icon {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.3) !important;
+      mat-icon { color: #FFFFFF !important; }
+    }
   }
 }
 
@@ -388,11 +418,13 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
+  border: 1px solid var(--color-border);
   background: #EFF6FF;
   color: #1677F8;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
 
   mat-icon { font-size: 22px; width: 22px; height: 22px; }
 
@@ -724,11 +756,13 @@
   .filters-card {
     &__toggles {
       width: 100%;
+      flex-wrap: wrap;
       .filter-toggle {
-        flex: 1;
+        flex: 1 0 auto;
         justify-content: center;
-        min-width: 90px;
-        padding: 6px 10px;
+        min-width: 0;
+        padding: 6px 12px;
+        white-space: nowrap;
       }
     }
   }

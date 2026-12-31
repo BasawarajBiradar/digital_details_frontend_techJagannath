@@ -5,13 +5,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { ApiTapaxeAdmin, School } from '../services/api-tapaxe-admin';
 import { NfcScanner } from '../nfc-scanner/nfc-scanner';
+import { FeatureIllustrationComponent } from '../../../shared/components/feature-illustration/feature-illustration';
 
 export type SuperAdminTab = 'school' | 'admin' | 'nfc';
 
 @Component({
   selector: 'app-tapaxe-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, RouterLink, NfcScanner],
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, RouterLink, NfcScanner, FeatureIllustrationComponent],
   templateUrl: './tapaxe-admin-dashboard.html',
   styleUrl: './tapaxe-admin-dashboard.scss',
 })

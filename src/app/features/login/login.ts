@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import { Component, computed, DestroyRef, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -56,15 +56,35 @@ function emailOrMobileValidator(control: AbstractControl): ValidationErrors | nu
 export class LoginComponent {
   private readonly destroyRef = inject(DestroyRef);
   private focusOutTimer: ReturnType<typeof setTimeout> | null = null;
+  private pandaBlurTimer: ReturnType<typeof setTimeout> | null = null;
   private scrollTimer: ReturnType<typeof setTimeout> | null = null;
   private baselineHeight = typeof window !== 'undefined' ? window.innerHeight : 0;
 
   @ViewChild('authFormEl') authFormEl?: ElementRef<HTMLFormElement>;
+  @ViewChild('passwordInputEl') passwordInputEl?: ElementRef<HTMLInputElement>;
 
   loginForm: FormGroup;
-  hidePassword = true;
+  private readonly hidePasswordSignal = signal(true);
+  get hidePassword(): boolean {
+    return this.hidePasswordSignal();
+  }
+  set hidePassword(value: boolean) {
+    this.hidePasswordSignal.set(value);
+  }
+
   readonly isLoading = signal(false);
   readonly isKeyboardOpen = signal(false);
+  readonly focusedField = signal<'none' | 'identifier' | 'password'>('none');
+  readonly pandaState = computed<'idle' | 'looking' | 'hiding' | 'peeking'>(() => {
+    const field = this.focusedField();
+    if (field === 'identifier') {
+      return 'looking';
+    }
+    if (field === 'password') {
+      return this.hidePasswordSignal() ? 'hiding' : 'peeking';
+    }
+    return 'idle';
+  });
 
   constructor(
     private fb: FormBuilder,
@@ -82,6 +102,47 @@ export class LoginComponent {
 
   get emailId() { return this.loginForm.get('emailId')!; }
   get password() { return this.loginForm.get('password')!; }
+
+  onFieldFocus(field: 'identifier' | 'password') {
+    if (this.pandaBlurTimer) {
+      clearTimeout(this.pandaBlurTimer);
+      this.pandaBlurTimer = null;
+    }
+    this.focusedField.set(field);
+  }
+
+  onFieldBlur() {
+    if (this.pandaBlurTimer) {
+      clearTimeout(this.pandaBlurTimer);
+    }
+    this.pandaBlurTimer = setTimeout(() => {
+      if (typeof document === 'undefined') {
+        this.focusedField.set('none');
+        return;
+      }
+      const active = document.activeElement as HTMLElement | null;
+      if (active?.id === 'login-email') {
+        this.focusedField.set('identifier');
+      } else if (active?.id === 'login-password' || active?.classList.contains('toggle-password-btn')) {
+        this.focusedField.set('password');
+      } else {
+        this.focusedField.set('none');
+      }
+    }, 60);
+  }
+
+  onTogglePasswordMouseDown(event: MouseEvent) {
+    // Keep focus on the password field so Panda transitions cleanly without blur/focus flicker
+    event.preventDefault();
+  }
+
+  togglePasswordVisibility() {
+    this.hidePassword = !this.hidePassword;
+    if (this.focusedField() !== 'password') {
+      this.focusedField.set('password');
+    }
+    this.passwordInputEl?.nativeElement.focus({ preventScroll: true });
+  }
 
   onFormFocusIn(event: FocusEvent) {
     if (typeof window === 'undefined' || window.innerWidth > MOBILE_BREAKPOINT_PX) {
@@ -153,6 +214,7 @@ export class LoginComponent {
     this.destroyRef.onDestroy(() => {
       vv.removeEventListener('resize', onResize);
       if (this.focusOutTimer) clearTimeout(this.focusOutTimer);
+      if (this.pandaBlurTimer) clearTimeout(this.pandaBlurTimer);
       if (this.scrollTimer) clearTimeout(this.scrollTimer);
     });
   }
@@ -176,6 +238,7 @@ export class LoginComponent {
     if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
+    this.focusedField.set('none');
     this.isKeyboardOpen.set(false);
     this.isLoading.set(true);
 

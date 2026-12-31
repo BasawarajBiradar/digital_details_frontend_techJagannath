@@ -5,12 +5,13 @@ import { catchError, of } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ApiTeacher, TeacherUpdateCards } from '../services/api-teacher';
 import { DashboardFooter } from '../../../shared/components/dashboard-footer/dashboard-footer';
+import { FeatureIllustrationComponent } from '../../../shared/components/feature-illustration/feature-illustration';
 import { ImageCropModal, CropResult } from '../../../shared/components/image-crop-modal/image-crop-modal';
 import { ToastService } from '@core/services/toast-service';
 
 @Component({
   selector: 'app-teacher-dashboard',
-  imports: [MatIconModule, RouterLink, ImageCropModal, DashboardFooter],
+  imports: [MatIconModule, RouterLink, ImageCropModal, DashboardFooter, FeatureIllustrationComponent],
   templateUrl: './teacher-dashboard.html',
   styleUrl: './teacher-dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,15 +46,15 @@ export class TeacherDashboard {
     const data = this.updates();
     if (!data) return [];
     return [
-      { label: 'Attendance', value: data.attendanceStatus ?? '-', icon: 'how_to_reg', link: '/teacher/attendance-details' },
-      { label: 'Entry time', value: data.entryTime ?? '-', icon: 'schedule' },
-      { label: 'Photo taps', value: data.tapPhotoCount ?? 0, icon: 'photo_camera', link: '/teacher/tap-photos' },
-      { label: 'Notices', value: data.noticeCount ?? 0, icon: 'notifications', link: '/teacher/notice' },
-      { label: 'Pending tasks', value: data.pendingTaskCount ?? 0, icon: 'assignment', link: '/teacher/homework' },
+      { label: 'Attendance', subtitle: 'Register & daily taps', value: data.attendanceStatus ?? '-', icon: 'how_to_reg', iconTone: 'icon-tone--blue', link: '/teacher/attendance-details' },
+      { label: 'Entry time', subtitle: 'Campus check-in', value: data.entryTime ?? '-', icon: 'schedule', iconTone: 'icon-tone--cyan' },
+      { label: 'Photo taps', subtitle: 'Captured tap snaps', value: data.tapPhotoCount ?? 0, icon: 'photo_camera', iconTone: 'icon-tone--purple', link: '/teacher/tap-photos' },
+      { label: 'Notices', subtitle: 'Faculty circulars', value: data.noticeCount ?? 0, icon: 'notifications', iconTone: 'icon-tone--teal', link: '/teacher/notice' },
+      { label: 'Pending tasks', subtitle: 'Homework to review', value: data.pendingTaskCount ?? 0, icon: 'assignment', iconTone: 'icon-tone--orange', link: '/teacher/homework' },
     ];
   });
 
-  readonly isLoading = computed(() => this.teacher() === null);
+  readonly isLoading = computed(() => this.teacher() === null && !this.hasError());
 
   readonly displayPhotoUrl = computed(
     () => this.localPhotoUrl() ?? this.teacher()?.photoUrl ?? null

@@ -2,9 +2,7 @@
   <div class="parent-bus__container">
     <header class="surface-card parent-bus__header">
       <div class="parent-bus__title-wrap">
-        <div class="parent-bus__icon-box">
-          <mat-icon aria-hidden="true">directions_bus</mat-icon>
-        </div>
+        <app-feature-illustration kind="bus-tracking" [size]="46" />
         <div>
           <span class="parent-bus__kicker">School Transport Live View</span>
           <h1 class="parent-bus__title">School Bus Tracking</h1>
@@ -132,7 +130,7 @@
 
           @if (!selectedBus()) {
             <div class="map-overlay">
-              <mat-icon aria-hidden="true">touch_app</mat-icon>
+              <app-feature-illustration kind="bus-tracking" [size]="48" />
               <p>Select a bus from the list and click <strong>Track Bus</strong>.</p>
             </div>
           } @else if (loadingLocation()) {

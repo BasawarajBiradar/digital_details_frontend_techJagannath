@@ -72,7 +72,7 @@
 .attendance-page__title {
   margin: 0;
   font-size: clamp(20px, 3vw, 26px);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-text, #0B1F3A);
   line-height: 1.25;
 }
@@ -173,8 +173,10 @@
   }
 
   &__percentage {
+    font-family: var(--font-heading);
+    font-variant-numeric: tabular-nums;
     font-size: 36px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--color-primary-dark, #0B4AB2);
     line-height: 1;
   }

@@ -202,26 +202,40 @@
 }
 
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(0.85); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.6;
+    transform: scale(0.85);
+  }
 }
 
 @media (max-width: 640px) {
   .header__inner {
     height: 50px;
   }
+
   .header__brand-tag {
     display: none;
   }
+
   .header__status-text {
     display: none;
   }
+
   .header__status-badge {
     padding: 6px;
   }
+
   .header__signout-text {
     display: none;
   }
+
   .header__signout-btn {
     padding: 0 9px;
   }

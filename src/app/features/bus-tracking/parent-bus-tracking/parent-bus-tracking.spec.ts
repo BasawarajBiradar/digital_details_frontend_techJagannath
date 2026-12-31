@@ -137,4 +137,27 @@ describe('ParentBusTracking', () => {
     expect(markerRemoveSpy).toHaveBeenCalledTimes(1);
     expect(component.selectedBusId()).toBe(6);
   });
+
+  it('builds a centred SVG bus marker icon that reflects live vs stopped sharing status', () => {
+    const iconBuilder = component as unknown as {
+      createBusMarkerIcon: (
+        isLive: boolean,
+        busNumber?: string
+      ) => { options: { className: string; html: string; iconSize: [number, number]; iconAnchor: [number, number] } };
+    };
+
+    const liveIcon = iconBuilder.createBusMarkerIcon(true, 'MH-12-AB-1001');
+    expect(liveIcon.options.className).toBe('tapaxe-bus-marker');
+    expect(liveIcon.options.iconSize).toEqual([44, 44]);
+    expect(liveIcon.options.iconAnchor).toEqual([22, 22]);
+    expect(liveIcon.options.html).toContain('tapaxe-bus-marker__pin--live');
+    expect(liveIcon.options.html).toContain('tapaxe-bus-marker__pulse');
+    expect(liveIcon.options.html).toContain('MH-12-AB-1001');
+    expect(liveIcon.options.html).toContain('<svg');
+
+    const stoppedIcon = iconBuilder.createBusMarkerIcon(false, 'MH-12-AB-1002');
+    expect(stoppedIcon.options.html).not.toContain('tapaxe-bus-marker__pulse');
+    expect(stoppedIcon.options.html).toContain('MH-12-AB-1002');
+    expect(stoppedIcon.options.html).toContain('<svg');
+  });
 });

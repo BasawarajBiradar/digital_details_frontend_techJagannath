@@ -9,68 +9,69 @@
 @include mat.core();
 
 body {
-  @include mat.theme((
-    color: (
-      theme-type: light,
-      primary: mat.$azure-palette,
-      tertiary: mat.$cyan-palette,
-    )
-  ));
+  @include mat.theme((color: (theme-type: light,
+        primary: mat.$azure-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: (plain-family: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+        brand-family: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+      )));
 
   // ─── Official TapAxe Enterprise Brand & Semantic Tokens ─────────────────────
-  --font-sans:               'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --color-background:        #EEF3FA;          // Enterprise SaaS slate-blue canvas
-  --color-surface:           #FFFFFF;          // Crisp elevated card surface
-  --color-surface-raised:    #F8FAFC;          // Table / inset surface
-  --color-surface-inset:     #EFF6FF;          // Subtle blue tint
+  --color-background: #F3F6FC; // Enterprise SaaS light canvas
+  --color-surface: #FFFFFF; // Crisp elevated card surface
+  --color-surface-raised: #F8FAFC; // Table / inset surface
+  --color-surface-inset: #EAF3FF; // Soft light blue tint
 
-  --color-primary:           #0F5ED7;          // Enterprise TapAxe Cobalt Blue
-  --color-primary-dark:      #0B2A5B;          // Deep Enterprise Navy Blue
-  --color-primary-hover:     #0D4FC2;          // Hover blue
+  --color-primary: #0F5ED7; // Enterprise TapAxe Cobalt Blue
+  --color-primary-dark: #0B2A5B; // Deep Enterprise Navy Blue
+  --color-primary-hover: #0D4FC2; // Hover blue
 
-  --color-accent:            #00B4D8;          // Cyan accent
-  --color-accent-bright:     #38BDF8;
+  --color-accent: #00B4D8; // Cyan accent
+  --color-accent-bright: #38BDF8;
 
-  --color-text:              #0F172A;          // Slate navy primary text
-  --color-text-muted:        #475569;          // Muted slate secondary text
-  --color-text-subtle:       #64748B;          // Subtle metadata slate
-  --color-text-on-brand:     #FFFFFF;
+  --color-text: #0F172A; // Slate navy primary text
+  --color-text-muted: #475569; // Muted slate secondary text
+  --color-text-subtle: #64748B; // Subtle metadata slate
+  --color-text-on-brand: #FFFFFF;
 
-  --color-success:           #15803D;
-  --color-success-bg:        #ECFDF5;
-  --color-success-border:    #BBF7D0;
-  --color-warning:           #B45309;
-  --color-warning-bg:        #FFFBEB;
-  --color-warning-border:    #FDE68A;
-  --color-error:             #B91C1C;
-  --color-error-bg:          #FEF2F2;
-  --color-error-border:      #FECACA;
-  --color-info-bg:           #EFF6FF;
-  --color-info-border:       #BFDBFE;
+  --color-success: #15803D;
+  --color-success-bg: #ECFDF5;
+  --color-success-border: #BBF7D0;
+  --color-warning: #B45309;
+  --color-warning-bg: #FFFBEB;
+  --color-warning-border: #FDE68A;
+  --color-error: #B91C1C;
+  --color-error-bg: #FEF2F2;
+  --color-error-border: #FECACA;
+  --color-info-bg: #EFF6FF;
+  --color-info-border: #BFDBFE;
 
-  --color-border:            #D8E2F0;          // Crisp SaaS hairline border
-  --color-border-strong:     #CBD5E1;
+  --color-border: #D8E2F0; // Crisp SaaS hairline border
+  --color-border-strong: #CBD5E1;
 
-  --color-black:             #0F172A;
+  --color-black: #0F172A;
 
-  --radius-sm:               6px;
-  --radius-md:               10px;
-  --radius-lg:               14px;
-  --radius-xl:               18px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
 
-  --color-shadow:            rgba(11, 31, 58, 0.05);
-  --color-shadow-md:         rgba(11, 31, 58, 0.09);
-  --color-shadow-lg:         rgba(11, 31, 58, 0.16);
-  --shadow-xs:               0 1px 2px rgba(11, 31, 58, 0.04);
-  --shadow-sm:               0 2px 8px rgba(11, 31, 58, 0.05), 0 1px 2px rgba(11, 31, 58, 0.04);
-  --shadow-md:               0 8px 24px rgba(11, 31, 58, 0.08), 0 2px 6px rgba(11, 31, 58, 0.04);
-  --color-glow:              rgba(15, 94, 215, 0.16);
-  --color-glow-cyan:         rgba(0, 180, 216, 0.14);
+  --color-shadow: rgba(11, 31, 58, 0.05);
+  --color-shadow-md: rgba(11, 31, 58, 0.09);
+  --color-shadow-lg: rgba(11, 31, 58, 0.16);
+  --shadow-xs: 0 1px 2px rgba(11, 31, 58, 0.04);
+  --shadow-sm: 0 2px 6px rgba(11, 31, 58, 0.05), 0 8px 20px rgba(11, 42, 91, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-md: 0 6px 18px rgba(11, 31, 58, 0.09), 0 14px 32px rgba(11, 42, 91, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --color-glow: rgba(15, 94, 215, 0.16);
+  --color-glow-cyan: rgba(0, 180, 216, 0.14);
 
   // Subtle brand accent gradient for heroes, headers & badges
-  --gradient-brand:          linear-gradient(135deg, #0B2A5B 0%, #0F5ED7 100%);
-  --gradient-brand-135:      linear-gradient(135deg, #0B2A5B 0%, #0F5ED7 100%);
+  --gradient-brand: linear-gradient(135deg, #0B2A5B 0%, #0F5ED7 100%);
+  --gradient-brand-135: linear-gradient(135deg, #0B2A5B 0%, #0F5ED7 100%);
 
   background-color: var(--color-background);
   color: var(--color-text);
@@ -95,7 +96,7 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-// ─── Surface Card ─────────────────────────────────────────────────────────────
+// ─── Surface Card (3D-inspired tactile depth) ───────────────────────────────
 .surface-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -106,7 +107,131 @@ textarea:focus-visible {
   &--hoverable:hover {
     box-shadow: var(--shadow-md);
     border-color: #93C5FD;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+  }
+
+  &--hoverable:active {
+    transform: scale(0.988);
+  }
+}
+
+// ─── Unified Blue Enterprise Header for Feature Pages ─────────────────────────
+.saas-compact-hero.saas-compact-hero {
+  background-color: #0B2A5B !important;
+  background: var(--gradient-brand, linear-gradient(135deg, #0B2A5B 0%, #0F5ED7 100%)) !important;
+  border: 0 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 12px 28px rgba(11, 42, 91, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+  h1,
+  [class*='__title'],
+  .sa-title,
+  .scanner-header__title {
+    color: #FFFFFF !important;
+  }
+
+  [class*='__subtitle'],
+  .sa-subtitle,
+  .scanner-header__subtitle {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  [class*='__kicker'],
+  .sa-kicker,
+  .notice-card__kicker {
+    display: inline-block;
+    width: fit-content;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  [class*='__icon-badge'],
+  [class*='__title-icon'],
+  .sa-icon-badge,
+  .scanner-header__icon {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+
+    mat-icon {
+      color: #FFFFFF;
+    }
+  }
+
+  [class*='__count-chip'],
+  .member-count-badge,
+  .sa-year-badge {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+
+    mat-icon {
+      color: #FFFFFF;
+    }
+  }
+
+  .btn-back {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    padding: 6px 14px;
+    margin-bottom: 10px;
+    color: #FFFFFF;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #FFFFFF;
+    }
+  }
+
+  .attendance-page__preset-btn:not(.is-active) {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+  }
+
+  .attendance-page__preset-btn.is-active {
+    background: #FFFFFF;
+    color: var(--color-primary-dark);
+    border-color: #FFFFFF;
+  }
+
+  .sa-kpi-grid,
+  .student-homework__cards,
+  .teacher-homework__cards {
+    border-top-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .sa-kpi-card,
+  .student-homework__kpi-card,
+  .teacher-homework__kpi-card,
+  .tap-photos__stat-card {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 4px 12px rgba(11, 31, 58, 0.12);
+  }
+
+  .tap-photos__stat-val {
+    color: var(--color-text);
+  }
+
+  .tap-photos__stat-lbl {
+    color: var(--color-text-muted);
+  }
+
+  &.notice-card__header,
+  &.scanner-header {
+    padding: clamp(16px, 2.5vw, 22px);
+    border-radius: 14px;
+    margin-bottom: 18px;
   }
 }
 
@@ -173,8 +298,15 @@ textarea:focus-visible {
 
 // ─── Animations ───────────────────────────────────────────────────────────────
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 // ─── Field Block ─────────────────────────────────────────────────────────────
@@ -220,7 +352,9 @@ textarea:focus-visible {
 }
 
 @keyframes global-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 // ─── Toast Overrides ─────────────────────────────────────────────────────────
@@ -301,6 +435,7 @@ textarea:focus-visible {
   }
 
   &.mat-focused .mdc-text-field--outlined {
+
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
@@ -363,4 +498,165 @@ input::-ms-clear {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
+}
+
+// ─── Feature Icon Color Identity Tokens ──────────────────────────────────────
+.icon-tone--blue {
+  --tone-bg: linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 100%);
+  --tone-color: #1D4ED8;
+  --tone-border: #BFDBFE;
+}
+
+.icon-tone--indigo {
+  --tone-bg: linear-gradient(135deg, #E0E7FF 0%, #EEF2FF 100%);
+  --tone-color: #4338CA;
+  --tone-border: #C7D2FE;
+}
+
+.icon-tone--purple {
+  --tone-bg: linear-gradient(135deg, #F3E8FF 0%, #FAF5FF 100%);
+  --tone-color: #7E22CE;
+  --tone-border: #E9D5FF;
+}
+
+.icon-tone--orange {
+  --tone-bg: linear-gradient(135deg, #FFEDD5 0%, #FFF7ED 100%);
+  --tone-color: #C2410C;
+  --tone-border: #FED7AA;
+}
+
+.icon-tone--amber {
+  --tone-bg: linear-gradient(135deg, #FEF3C7 0%, #FFFBEB 100%);
+  --tone-color: #B45309;
+  --tone-border: #FDE68A;
+}
+
+.icon-tone--teal {
+  --tone-bg: linear-gradient(135deg, #CCFBF1 0%, #F0FDFA 100%);
+  --tone-color: #0F766E;
+  --tone-border: #99F6E4;
+}
+
+.icon-tone--green {
+  --tone-bg: linear-gradient(135deg, #DCFCE7 0%, #ECFDF5 100%);
+  --tone-color: #15803D;
+  --tone-border: #BBF7D0;
+}
+
+.icon-tone--cyan {
+  --tone-bg: linear-gradient(135deg, #CFFAFE 0%, #ECFEFF 100%);
+  --tone-color: #0E7490;
+  --tone-border: #A5F3FC;
+}
+
+.icon-tone--violet {
+  --tone-bg: linear-gradient(135deg, #EDE9FE 0%, #F5F3FF 100%);
+  --tone-color: #6D28D9;
+  --tone-border: #DDD6FE;
+}
+
+.icon-tone--blue,
+.icon-tone--indigo,
+.icon-tone--purple,
+.icon-tone--orange,
+.icon-tone--amber,
+.icon-tone--teal,
+.icon-tone--green,
+.icon-tone--cyan,
+.icon-tone--violet {
+  background: var(--tone-bg) !important;
+  color: var(--tone-color) !important;
+  border-color: var(--tone-border) !important;
+
+  mat-icon {
+    color: var(--tone-color) !important;
+  }
+}
+
+// ─── Custom Leaflet GPS Bus Map Marker ───────────────────────────────────────
+.tapaxe-bus-marker {
+  background: transparent;
+  border: 0;
+}
+
+.tapaxe-bus-marker__pin {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.tapaxe-bus-marker__label {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #0B2A5B;
+  color: #FFFFFF;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(11, 31, 58, 0.32);
+  font-family: var(--font-heading);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tapaxe-bus-marker__badge {
+  position: relative;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0B2A5B 0%, #0F5ED7 100%);
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 6px 16px rgba(11, 42, 91, 0.36);
+  display: grid;
+  place-items: center;
+}
+
+.tapaxe-bus-marker__dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 3;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+}
+
+.tapaxe-bus-marker__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.32);
+  animation: tapaxe-bus-pulse 2s ease-out infinite;
+}
+
+@keyframes tapaxe-bus-pulse {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tapaxe-bus-marker__pulse {
+    animation: none;
+  }
 }

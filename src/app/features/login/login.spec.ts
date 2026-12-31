@@ -202,5 +202,50 @@ describe('LoginComponent', () => {
     const forgotLink = el.querySelector<HTMLAnchorElement>('a.forgot-link');
     expect(forgotLink).not.toBeNull();
     expect(forgotLink?.getAttribute('href')).toContain('/forgot-password');
+
+    const idLabel = el.querySelector<HTMLLabelElement>('label[for="login-email"]');
+    const idInput = el.querySelector<HTMLInputElement>('#login-email');
+    expect(idLabel?.textContent?.trim()).toBe('User ID or Email Address');
+    expect(idInput?.placeholder).toBe('Enter your User ID or Email Address');
+  });
+
+  it('animates panda states cleanly across identifier focus, password focus, visibility toggle, and blur', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const card = el.querySelector('.login-card')!;
+    const svg = el.querySelector('.mascot-svg')!;
+    const idInput = el.querySelector<HTMLInputElement>('#login-email')!;
+    const pwInput = el.querySelector<HTMLInputElement>('#login-password')!;
+    const toggleBtn = el.querySelector<HTMLButtonElement>('.toggle-password-btn')!;
+
+    expect(component.pandaState()).toBe('idle');
+    expect(svg.getAttribute('data-panda')).toBe('idle');
+
+    idInput.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    expect(component.pandaState()).toBe('looking');
+    expect(card.classList.contains('is-panda-looking')).toBe(true);
+
+    pwInput.dispatchEvent(new FocusEvent('focus'));
+    fixture.detectChanges();
+    expect(component.pandaState()).toBe('hiding');
+    expect(card.classList.contains('is-panda-hiding')).toBe(true);
+
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect(component.hidePassword).toBe(false);
+    expect(component.pandaState()).toBe('peeking');
+    expect(card.classList.contains('is-panda-peeking')).toBe(true);
+
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect(component.hidePassword).toBe(true);
+    expect(component.pandaState()).toBe('hiding');
+
+    vi.useFakeTimers();
+    pwInput.blur();
+    pwInput.dispatchEvent(new FocusEvent('blur'));
+    vi.advanceTimersByTime(80);
+    fixture.detectChanges();
+    expect(component.pandaState()).toBe('idle');
   });
 });

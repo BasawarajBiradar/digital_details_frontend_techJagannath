@@ -21,11 +21,6 @@
   }
 }
 
-.student-notice__header-card {
-  border-top: 3px solid var(--color-primary);
-}
-
-.student-notice__header-card,
 .student-notice__state-card,
 .student-notice__table-card {
   background: var(--color-surface);
@@ -36,6 +31,7 @@
 
 // ── Header Card ──
 .student-notice__header-card {
+  border-radius: 16px;
   padding: 16px 14px;
 
   @media (min-width: 768px) {
@@ -67,10 +63,10 @@
 
 .student-notice__title {
   margin: 0;
-  font-size: clamp(1.2rem, 3vw, 1.6rem);
-  font-weight: 800;
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  font-weight: 700;
   color: var(--color-text);
-  line-height: 1.2;
+  line-height: 1.22;
 }
 
 .student-notice__header-actions {

@@ -8,6 +8,7 @@ import { ApiStudent, CardTap, TodaysUpdateCards } from '../services/api-student'
 import { QrModel } from '../qr-model/qr-model';
 import { ImageCropModal, CropResult } from '../../../shared/components/image-crop-modal/image-crop-modal';
 import { DashboardFooter } from '../../../shared/components/dashboard-footer/dashboard-footer';
+import { FeatureIllustrationComponent } from '../../../shared/components/feature-illustration/feature-illustration';
 import { ToastService } from '@core/services/toast-service';
 import {
   DataTableAction,
@@ -18,8 +19,10 @@ import {
 
 export interface DashboardUpdateItem {
   label: string;
+  subtitle?: string;
   value: string | number;
   icon: string;
+  iconTone?: string;
   link?: string;
   isStatus?: boolean;
   statusClass?: string;
@@ -28,7 +31,7 @@ export interface DashboardUpdateItem {
 @Component({
   selector: 'app-student-dashboard',
   standalone: true,
-  imports: [CommonModule, MatIconModule, RouterLink, QrModel, ImageCropModal, DashboardFooter],
+  imports: [CommonModule, MatIconModule, RouterLink, QrModel, ImageCropModal, DashboardFooter, FeatureIllustrationComponent],
   templateUrl: './student-dashboard.html',
   styleUrl:    './student-dashboard.scss',
 })
@@ -100,62 +103,82 @@ export class StudentDashboard implements OnDestroy {
     return [
       {
         label: 'Attendance',
+        subtitle: 'Presence & taps',
         value: attendanceVal,
         icon: 'event_available',
+        iconTone: 'icon-tone--blue',
         link: '/student/attendance-details',
         isStatus: true,
         statusClass: isPresent ? 'status--present' : 'status--neutral',
       },
       {
         label: 'Entry time',
+        subtitle: 'Campus check-in',
         value: updates.entryTime ?? '-',
         icon: 'schedule',
+        iconTone: 'icon-tone--cyan',
       },
       {
         label: 'Photo taps',
+        subtitle: 'Captured tap snaps',
         value: updates.tapPhotoCount ?? 0,
         icon: 'photo_camera',
+        iconTone: 'icon-tone--purple',
         link: '/student/tap-photos',
       },
       {
         label: 'Homework',
+        subtitle: 'Pending assignments',
         value: updates.pendingHomeWorkCount ?? 0,
         icon: 'assignment',
+        iconTone: 'icon-tone--orange',
         link: '/student/homework',
       },
       {
         label: 'Notices',
+        subtitle: 'School circulars',
         value: updates.noticeCount ?? 0,
         icon: 'campaign',
+        iconTone: 'icon-tone--teal',
         link: '/student/notice',
       },
       {
         label: 'Teacher feedback',
+        subtitle: 'Faculty remarks',
         value: updates.teacherFeedBack ?? '-',
         icon: 'chat_bubble_outline',
+        iconTone: 'icon-tone--amber',
       },
       {
         label: 'Weekly grade',
+        subtitle: 'Weekly assessment',
         value: updates.weeklyPerformanceGrade ?? '-',
         icon: 'grade',
+        iconTone: 'icon-tone--indigo',
         isStatus: true,
         statusClass: 'status--grade',
       },
       {
         label: 'Percentage',
+        subtitle: 'Overall score',
         value: updates.percentage === null ? '-' : `${updates.percentage}%`,
         icon: 'percent',
+        iconTone: 'icon-tone--indigo',
       },
       {
         label: 'School Bus',
+        subtitle: 'Live GPS route',
         value: 'Live Map',
         icon: 'directions_bus',
+        iconTone: 'icon-tone--green',
         link: '/student/bus-tracking',
       },
       {
         label: 'E-Learning',
+        subtitle: 'Video lessons & PDFs',
         value: 'Lessons & Videos',
         icon: 'menu_book',
+        iconTone: 'icon-tone--violet',
         link: '/student/elearning',
       },
     ];

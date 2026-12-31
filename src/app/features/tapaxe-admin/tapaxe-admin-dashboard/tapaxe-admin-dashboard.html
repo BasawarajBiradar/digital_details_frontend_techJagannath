@@ -6,9 +6,7 @@
     <!-- ================================================================= -->
     <header class="super-hub-card" aria-label="Super Admin Hub Overview">
       <div class="super-hub-card__leading">
-        <div class="super-hub-card__badge" aria-hidden="true">
-          <mat-icon>admin_panel_settings</mat-icon>
-        </div>
+        <app-feature-illustration kind="super-admin" [size]="48" />
         <div class="super-hub-card__info">
           <div class="super-hub-card__meta-bar">
             <span class="super-hub-card__role-tag">Super Administration</span>
@@ -64,7 +62,7 @@
         class="super-segmented-nav__tab"
         [class.super-segmented-nav__tab--active]="activeTab() === 'school'"
         (click)="setTab('school')">
-        <mat-icon aria-hidden="true">domain_add</mat-icon>
+        <span class="super-segmented-nav__icon icon-tone--blue"><mat-icon aria-hidden="true">domain_add</mat-icon></span>
         <span>Add School</span>
       </button>
 
@@ -73,7 +71,7 @@
         class="super-segmented-nav__tab"
         [class.super-segmented-nav__tab--active]="activeTab() === 'admin'"
         (click)="setTab('admin')">
-        <mat-icon aria-hidden="true">person_add</mat-icon>
+        <span class="super-segmented-nav__icon icon-tone--teal"><mat-icon aria-hidden="true">person_add</mat-icon></span>
         <span>Add Admin</span>
       </button>
 
@@ -82,7 +80,7 @@
         class="super-segmented-nav__tab"
         [class.super-segmented-nav__tab--active]="activeTab() === 'nfc'"
         (click)="setTab('nfc')">
-        <mat-icon aria-hidden="true">contactless</mat-icon>
+        <span class="super-segmented-nav__icon icon-tone--purple"><mat-icon aria-hidden="true">contactless</mat-icon></span>
         <span>NFC Provision</span>
       </button>
 
@@ -90,7 +88,7 @@
         class="super-segmented-nav__tab"
         style="text-decoration: none;"
         routerLink="/tapaxe-admin/elearning">
-        <mat-icon aria-hidden="true">menu_book</mat-icon>
+        <span class="super-segmented-nav__icon icon-tone--violet"><mat-icon aria-hidden="true">menu_book</mat-icon></span>
         <span>E-Learning CMS</span>
       </a>
     </nav>
@@ -104,7 +102,7 @@
       @if (activeTab() === 'school') {
         <section class="super-card" aria-labelledby="add-school-heading">
           <div class="super-card__header">
-            <div class="super-card__header-icon">
+            <div class="super-card__header-icon icon-tone--blue">
               <mat-icon aria-hidden="true">domain</mat-icon>
             </div>
             <div>
@@ -309,7 +307,7 @@
       @if (activeTab() === 'admin') {
         <section class="super-card" aria-labelledby="add-admin-heading">
           <div class="super-card__header">
-            <div class="super-card__header-icon">
+            <div class="super-card__header-icon icon-tone--teal">
               <mat-icon aria-hidden="true">manage_accounts</mat-icon>
             </div>
             <div>

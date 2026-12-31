@@ -17,12 +17,12 @@
   }
 }
 
+// ─── Hero Header & Filter Card ───────────────────────────────────────────────
 .tap-photos__hero-card {
-  border-top: 3px solid var(--color-primary);
+  border-radius: 16px;
+  padding: 16px 20px;
 }
 
-// ─── Hero Header & Filter Card ───────────────────────────────────────────────
-.tap-photos__hero-card,
 .tap-photos__filter-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -47,8 +47,8 @@
 
 .tap-photos__title {
   margin: 0;
-  font-size: clamp(20px, 2.8vw, 24px);
-  font-weight: 800;
+  font-size: clamp(20px, 2.8vw, 25px);
+  font-weight: 700;
   color: var(--color-text);
   letter-spacing: -0.02em;
 }
@@ -96,8 +96,8 @@
 }
 
 .tap-photos__stat-val {
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 19px;
+  font-weight: 700;
   color: var(--color-text);
   line-height: 1.1;
 }

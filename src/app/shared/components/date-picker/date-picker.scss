@@ -17,9 +17,9 @@
   flex-direction: column;
   gap: 2px;
   color: var(--color-primary);
-  font-size: 0.56rem;
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
   text-align: right;
   white-space: nowrap;
 
@@ -29,7 +29,8 @@
 
   b {
     margin-right: 3px;
-    font-size: 0.55rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
     text-transform: uppercase;
   }
 }

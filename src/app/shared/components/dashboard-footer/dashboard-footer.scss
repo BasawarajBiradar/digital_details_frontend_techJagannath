@@ -108,11 +108,35 @@
     width: 20px;
     height: 20px;
     font-size: 20px;
+    flex-shrink: 0;
   }
 
   span {
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-footer__nav {
+    display: flex;
+    justify-content: flex-start;
+    gap: 6px;
+    padding-inline: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .dashboard-footer__item {
+    flex: 1 0 auto;
+    min-width: 64px;
+    padding: 6px 10px;
+    scroll-snap-align: start;
   }
 }
 

@@ -3,7 +3,13 @@
   <div class="ambient-glow-orb-2" aria-hidden="true"></div>
   <div class="ambient-grid-pattern" aria-hidden="true"></div>
 
-  <section class="login-card" role="region" aria-labelledby="login-title">
+  <section
+    class="login-card"
+    [class.is-panda-looking]="pandaState() === 'looking'"
+    [class.is-panda-hiding]="pandaState() === 'hiding'"
+    [class.is-panda-peeking]="pandaState() === 'peeking'"
+    role="region"
+    aria-labelledby="login-title">
     <header class="brand-header">
       <div class="brand-logo-group" aria-label="TAPAXE by JT Solutions">
         <img
@@ -22,6 +28,7 @@
       <div class="mascot-wrapper" aria-hidden="true">
         <svg
           class="mascot-svg"
+          [attr.data-panda]="pandaState()"
           viewBox="0 0 120 100"
           fill="none"
           xmlns="http://www.w3.org/2000/svg">
@@ -109,16 +116,6 @@
       <p class="greeting-subtitle">
         Digital Identification &amp; Campus Safety
       </p>
-
-      <div class="roles-bar" aria-label="Supported portal roles">
-        <span class="role-tag">Student</span>
-        <span class="role-dot" aria-hidden="true">•</span>
-        <span class="role-tag">Teacher</span>
-        <span class="role-dot" aria-hidden="true">•</span>
-        <span class="role-tag">Driver</span>
-        <span class="role-dot" aria-hidden="true">•</span>
-        <span class="role-tag">School Admin</span>
-      </div>
     </div>
 
     <form
@@ -132,7 +129,7 @@
 
       <div class="input-group">
         <label class="input-label" for="login-email">
-          <span>Email Address or Driver Mobile</span>
+          <span>User ID or Email Address</span>
         </label>
         <div
           class="custom-input-box"
@@ -144,18 +141,20 @@
             type="text"
             inputmode="email"
             formControlName="emailId"
-            placeholder="name@school.edu or 10-digit mobile"
-            autocomplete="username" />
+            placeholder="Enter your User ID or Email Address"
+            autocomplete="username"
+            (focus)="onFieldFocus('identifier')"
+            (blur)="onFieldBlur()" />
         </div>
         @if (emailId.touched && emailId.hasError('required')) {
           <div class="field-error-msg" role="alert">
             <mat-icon aria-hidden="true">error_outline</mat-icon>
-            <span>Email address or mobile number is required</span>
+            <span>User ID or Email Address is required</span>
           </div>
         } @else if (emailId.touched && emailId.hasError('email')) {
           <div class="field-error-msg" role="alert">
             <mat-icon aria-hidden="true">error_outline</mat-icon>
-            <span>Enter a valid email address or 10-digit mobile number</span>
+            <span>Enter a valid Email Address or supported User ID</span>
           </div>
         }
       </div>
@@ -176,16 +175,20 @@
           [class.has-error]="password.touched && password.invalid">
           <mat-icon class="input-icon-prefix" aria-hidden="true">lock_outline</mat-icon>
           <input
+            #passwordInputEl
             id="login-password"
             class="native-input"
             [type]="hidePassword ? 'password' : 'text'"
             formControlName="password"
             placeholder="••••••••••••"
-            autocomplete="current-password" />
+            autocomplete="current-password"
+            (focus)="onFieldFocus('password')"
+            (blur)="onFieldBlur()" />
           <button
             type="button"
             class="toggle-password-btn"
-            (click)="hidePassword = !hidePassword"
+            (mousedown)="onTogglePasswordMouseDown($event)"
+            (click)="togglePasswordVisibility()"
             [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"
             [attr.aria-pressed]="!hidePassword"
             aria-controls="login-password">

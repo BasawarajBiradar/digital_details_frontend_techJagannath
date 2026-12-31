@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { finalize } from 'rxjs';
 import { ProfileApiService } from '@core/services/profile-api';
 import { ToastService } from '@core/services/toast-service';
+import { FeatureIllustrationComponent } from '@shared/components/feature-illustration/feature-illustration';
 import { DriverAuthorizedBus } from '../models/bus-tracking.models';
 import { BusTrackingApiService } from '../services/bus-tracking-api.service';
 import { DriverGpsService } from '../services/driver-gps.service';
@@ -11,7 +12,7 @@ import { DriverGpsService } from '../services/driver-gps.service';
 @Component({
   selector: 'app-driver-bus-tracking',
   standalone: true,
-  imports: [CommonModule, MatIconModule, DatePipe],
+  imports: [CommonModule, MatIconModule, DatePipe, FeatureIllustrationComponent],
   templateUrl: './driver-bus-tracking.html',
   styleUrl: './driver-bus-tracking.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

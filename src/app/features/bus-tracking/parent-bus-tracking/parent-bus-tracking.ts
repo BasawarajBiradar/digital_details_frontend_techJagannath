@@ -15,6 +15,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import * as L from 'leaflet';
 import { DashboardFooter } from '@shared/components/dashboard-footer/dashboard-footer';
+import { FeatureIllustrationComponent } from '@shared/components/feature-illustration/feature-illustration';
 import { BUS_MAP_CONFIG } from '../bus-tracking.config';
 import { BusLocation, ParentBusSummary } from '../models/bus-tracking.models';
 import { BusTrackingApiService } from '../services/bus-tracking-api.service';
@@ -23,7 +24,7 @@ import { BusLiveStreamService } from '../services/bus-live-stream.service';
 @Component({
   selector: 'app-parent-bus-tracking',
   standalone: true,
-  imports: [CommonModule, MatIconModule, DatePipe, DashboardFooter],
+  imports: [CommonModule, MatIconModule, DatePipe, DashboardFooter, FeatureIllustrationComponent],
   templateUrl: './parent-bus-tracking.html',
   styleUrl: './parent-bus-tracking.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -243,18 +244,52 @@ export class ParentBusTracking implements OnInit, AfterViewInit, OnDestroy {
     `;
 
     if (!this.busMarker) {
-      const busIcon = L.divIcon({
-        className: 'tapaxe-bus-marker',
-        html: `<div style="width:36px;height:36px;border-radius:50%;background:#1677F8;border:3px solid #fff;box-shadow:0 4px 12px rgba(11,31,58,0.35);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;">BUS</div>`,
-        iconSize: [36, 36],
-        iconAnchor: [18, 18],
-      });
-      this.busMarker = L.marker(latLng, { icon: busIcon }).addTo(this.map).bindPopup(popupHtml);
+      this.busMarker = L.marker(latLng, { icon: this.createBusMarkerIcon(loc.isSharing, loc.busNumber) })
+        .addTo(this.map)
+        .bindPopup(popupHtml);
       this.map.setView(latLng, 15);
     } else {
-      this.busMarker.setLatLng(latLng).setPopupContent(popupHtml);
+      this.busMarker
+        .setLatLng(latLng)
+        .setIcon(this.createBusMarkerIcon(loc.isSharing, loc.busNumber))
+        .setPopupContent(popupHtml);
       this.map.panTo(latLng, { animate: true });
     }
+  }
+
+  private createBusMarkerIcon(isLive: boolean, busNumber?: string | null): L.DivIcon {
+    const pulseRing = isLive
+      ? '<span class="tapaxe-bus-marker__pulse" aria-hidden="true"></span>'
+      : '';
+    const statusDotColor = isLive ? '#10B981' : '#64748B';
+    const badgeLabel = busNumber?.trim()
+      ? `<span class="tapaxe-bus-marker__label">${this.escapeHtml(busNumber.trim())}</span>`
+      : '';
+
+    return L.divIcon({
+      className: 'tapaxe-bus-marker',
+      html: `
+        <div class="tapaxe-bus-marker__pin ${isLive ? 'tapaxe-bus-marker__pin--live' : ''}">
+          ${pulseRing}
+          <div class="tapaxe-bus-marker__badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="14" rx="3.5" fill="#FBBF24" stroke="#FFFFFF" stroke-width="1.2"/>
+              <rect x="6" y="6.5" width="12" height="5.5" rx="1.4" fill="#0B2A5B"/>
+              <path d="M7.5 8L10.5 8" stroke="#60A5FA" stroke-width="1" stroke-linecap="round"/>
+              <circle cx="7.5" cy="15" r="1.3" fill="#FFFFFF"/>
+              <circle cx="16.5" cy="15" r="1.3" fill="#FFFFFF"/>
+              <rect x="6.5" y="18" width="3" height="2.4" rx="0.8" fill="#0B2A5B"/>
+              <rect x="14.5" y="18" width="3" height="2.4" rx="0.8" fill="#0B2A5B"/>
+            </svg>
+          </div>
+          <span class="tapaxe-bus-marker__dot" style="background:${statusDotColor};"></span>
+          ${badgeLabel}
+        </div>
+      `,
+      iconSize: [44, 44],
+      iconAnchor: [22, 22],
+      popupAnchor: [0, -22],
+    });
   }
 
   private syncBusListFromLiveEvent(loc: BusLocation): void {
